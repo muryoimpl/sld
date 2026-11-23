@@ -1,5 +1,7 @@
 # sld
 
+English | [日本語](README.ja.md)
+
 A CLI that turns Markdown into 16:9 slides you present in the browser, and exports PDFs you can upload to SpeakerDeck and similar services. It is written using only the Ruby standard library, so it can be compiled into a single binary with [Spinel](https://github.com/matz/spinel).
 
 ## Installation
