@@ -33,6 +33,15 @@ RSpec.describe Sld::Inline do
     expect(render("![logo](img/logo.png)")).to eq(%(<img src="img/logo.png" alt="logo">))
   end
 
+  it "applies image size options" do
+    expect(render("![logo w:200](img/logo.png)"))
+      .to eq(%(<img src="img/logo.png" alt="logo" style="width:200px">))
+  end
+
+  it "escapes image alt text and keeps options intact" do
+    expect(render("![<b> h:100](a.png)")).to eq(%(<img src="a.png" alt="&lt;b&gt;" style="height:100px">))
+  end
+
   it "renders strong containing code" do
     expect(render("**`x`**")).to eq("<strong><code>x</code></strong>")
   end

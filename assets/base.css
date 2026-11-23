@@ -51,3 +51,11 @@ html, body { margin: 0; padding: 0; }
 .hljs-meta, .hljs-meta .hljs-keyword { color: var(--hl-meta, var(--muted)); }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: bold; }
+.slide { isolation: isolate; }
+.slide img.center { display: block; margin-left: auto; margin-right: auto; }
+.sld-bg { position: absolute; inset: 0; z-index: -1; display: flex; }
+.sld-bg > div { flex: 1; background-position: center; background-repeat: no-repeat; }
+.slide.bg-split-left .sld-bg { right: auto; width: var(--bg-split); }
+.slide.bg-split-right .sld-bg { left: auto; width: var(--bg-split); }
+.slide.bg-split-left { padding-left: calc(var(--bg-split) + 64px); }
+.slide.bg-split-right { padding-right: calc(var(--bg-split) + 64px); }

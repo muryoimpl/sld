@@ -115,6 +115,35 @@ RSpec.describe Sld::Renderer do
     end
   end
 
+  describe "background images" do
+    it "renders a background layer at the start of the slide" do
+      expect(render("![bg](a.png)\n# A\n")).to include(
+        %(<section class="slide lead" data-index="1">\n<div class="sld-bg">) +
+        %(<div style="background-image:url('a.png');background-size:cover"></div></div>\n<h1>A</h1>)
+      )
+    end
+
+    it "puts several backgrounds in one layer" do
+      html = render("![bg](a.png)\n![bg](b.png)\n")
+      expect(html.scan("background-image").length).to eq(2)
+      expect(html.scan(%(<div class="sld-bg">)).length).to eq(1)
+    end
+
+    it "splits the slide when a background is on the left or right" do
+      expect(render("![bg right:40%](a.png)\n## A\n- b\n"))
+        .to include(%(<section class="slide bg-split-right" data-index="1" style="--bg-split:512px">))
+    end
+
+    it "uses half of the slide for a split without a width" do
+      expect(render("![bg left](a.png)\n## A\n- b\n"))
+        .to include(%(class="slide bg-split-left" data-index="1" style="--bg-split:640px"))
+    end
+
+    it "keeps backgrounds in print mode" do
+      expect(render("![bg](a.png)\n# A\n", mode: :print)).to include(%(<div class="sld-bg">))
+    end
+  end
+
   describe "speaker notes" do
     let(:noted) { "# Title\n<!-- say hello -->\n---\n## B\n<!--\n- one\n-->\n<!-- two -->\n" }
 

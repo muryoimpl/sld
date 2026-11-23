@@ -2,6 +2,7 @@
 
 module Sld
   class Renderer
+    SLIDE_WIDTH = 1280
     LEAD_PATTERN = %r{\A(\s*<h[1-6]>.*?</h[1-6]>\s*)+\z}m
 
     def initialize(deck, mode: :present, live_reload: false, base_href: nil, env: ENV)
@@ -67,16 +68,41 @@ module Sld
     def slides_html
       total = @deck.slides.length
       html = +""
-      @deck.slides.each_with_index do |source, i|
-        markdown = Markdown.new(source)
-        body = markdown.render
-        klass = LEAD_PATTERN.match?(body) ? "slide lead" : "slide"
-        html << %(<section class="#{klass}" data-index="#{i + 1}">\n#{body})
-        html << %(<footer class="page-number">#{i + 1} / #{total}</footer>\n) if paginate?
-        html << notes_html(markdown.notes)
-        html << "</section>\n"
-      end
+      @deck.slides.each_with_index { |source, i| html << slide_html(source, i + 1, total) }
       html
+    end
+
+    def slide_html(source, number, total)
+      markdown = Markdown.new(source)
+      body = markdown.render
+      html = section_open(body, markdown.backgrounds, number)
+      html << background_layer(markdown.backgrounds) << body
+      html << %(<footer class="page-number">#{number} / #{total}</footer>\n) if paginate?
+      html << notes_html(markdown.notes)
+      html << "</section>\n"
+    end
+
+    def section_open(body, backgrounds, number)
+      classes = ["slide"]
+      classes << "lead" if LEAD_PATTERN.match?(body)
+      split = backgrounds.map(&:split).compact.first
+      style = ""
+      if split
+        classes << "bg-split-#{split[0]}"
+        style = %( style="--bg-split:#{split_width(split[1])}px")
+      end
+      %(<section class="#{classes.join(' ')}" data-index="#{number}"#{style}>\n)
+    end
+
+    # CSS percentages in padding refer to the parent, not the 1280px slide.
+    def split_width(percent)
+      (SLIDE_WIDTH * percent.to_f / 100).round
+    end
+
+    def background_layer(backgrounds)
+      return "" if backgrounds.empty?
+
+      %(<div class="sld-bg">#{backgrounds.map(&:background_html).join}</div>\n)
     end
 
     def notes_html(notes)

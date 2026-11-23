@@ -226,10 +226,38 @@ The built-in themes in [`assets/themes/`](assets/themes/) are written the same w
 - Lists (`-` / `+` / `*` / `1.` / `1)`, nested by indentation)
 - Fenced code (```` ``` ```` / `~~~`), highlighted when a language is given (see [Code highlighting](#code-highlighting))
 - Blockquotes and GFM tables (alignment with `:--` / `:-:` / `--:`)
-- Inline: `code`, `**strong**`, `*em*`, `~~del~~`, links, and images
+- Inline: `code`, `**strong**`, `*em*`, `~~del~~`, links, and images (see [Image size and placement](#image-size-and-placement))
 - `<!-- -->` comments become speaker notes and are not shown on the slides
 
 Relative paths, such as image paths, are resolved against the directory of the Markdown file.
+
+### Image size and placement
+
+Options are written in the alt text of an image, separated by spaces, in the same way as [Marp](https://marp.app/). The other words stay as the alt text.
+
+| Syntax | Result |
+|:--|:--|
+| `![w:400](a.png)` / `![width:400px](a.png)` | Width (`px` if no unit; `%`, `em`, `rem`, `vw`, `vh` also work) |
+| `![h:300](a.png)` / `![height:50%](a.png)` | Height |
+| `![Logo w:200 center](a.png)` | Centered horizontally (an sld extension) |
+| `![bg](a.png)` | Background image covering the whole slide |
+| `![bg contain](a.png)` / `![bg fit](a.png)` | Background image that fits inside the slide |
+| `![bg auto](a.png)` / `![bg 50%](a.png)` | Background image at its own size or scaled |
+| `![bg left](a.png)` / `![bg right](a.png)` | Image on one half of the slide, content on the other half |
+| `![bg right:40%](a.png)` | Image on the right 40% of the slide |
+
+```markdown
+![bg right:40% contain](images/photo.png)
+
+## Two columns
+
+- The content moves to the left side
+- The image stays on the right
+```
+
+- Background images are taken from lines that contain only `bg` images. A `bg` image written next to text is shown as a regular image
+- Several background images on a slide are placed side by side
+- Background images are also kept in PDFs
 
 ### Code highlighting
 

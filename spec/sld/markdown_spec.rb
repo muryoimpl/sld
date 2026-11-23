@@ -152,4 +152,40 @@ RSpec.describe Sld::Markdown do
       expect(notes("```html\n<!-- code -->\n```\n")).to eq([])
     end
   end
+
+  describe "#backgrounds" do
+    def parse(text)
+      md = described_class.new(text)
+      [md.render, md.backgrounds]
+    end
+
+    it "collects bg images instead of rendering them" do
+      html, backgrounds = parse("![bg](a.png)\n\n# A\n")
+      expect(html).to eq("<h1>A</h1>\n")
+      expect(backgrounds.map(&:background_html))
+        .to eq([%(<div style="background-image:url('a.png');background-size:cover"></div>)])
+    end
+
+    it "collects several bg images on one line or in one paragraph" do
+      _html, backgrounds = parse("![bg](a.png) ![bg](b.png)\n![bg contain](c.png)\n")
+      expect(backgrounds.length).to eq(3)
+    end
+
+    it "keeps the text of a paragraph that also has bg lines" do
+      html, backgrounds = parse("![bg left](a.png)\ntext\n")
+      expect(html).to eq("<p>text</p>\n")
+      expect(backgrounds.first.split).to eq(%w[left 50%])
+    end
+
+    it "renders bg images mixed with text inline" do
+      html, backgrounds = parse("see ![bg](a.png)\n")
+      expect(html).to eq(%(<p>see <img src="a.png" alt=""></p>\n))
+      expect(backgrounds).to eq([])
+    end
+
+    it "escapes the background source" do
+      _html, backgrounds = parse("![bg](a.png?x=1&y=2)\n")
+      expect(backgrounds.first.background_html).to include("url('a.png?x=1&amp;y=2')")
+    end
+  end
 end

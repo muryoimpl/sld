@@ -5,6 +5,8 @@ module Sld
     HEADING = /\A(\#{1,6})\s+(.*)\z/
     LIST_ITEM = /\A(\s*)([-*+]|\d+[.)])\s+(.*)\z/
     FENCE = /\A\s*(```|~~~)\s*(\S*)/
+    IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/
+    IMAGES_ONLY = /\A(!\[[^\]]*\]\([^)\s]+\)\s*)+\z/
     TABLE_SEPARATOR = /\A\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*\z/
 
     Item = Struct.new(:indent, :marker, :lines)
@@ -13,12 +15,13 @@ module Sld
       new(text).render
     end
 
-    attr_reader :notes
+    attr_reader :notes, :backgrounds
 
     def initialize(text)
       @lines = text.gsub("\r\n", "\n").split("\n")
       @pos = 0
       @notes = []
+      @backgrounds = []
     end
 
     def render
@@ -68,10 +71,24 @@ module Sld
     def paragraph
       buf = []
       while @pos < @lines.length && !@lines[@pos].strip.empty? && !block_start?(@lines[@pos])
-        buf << Inline.render(@lines[@pos].strip)
+        line = @lines[@pos].strip
+        images = backgrounds_in(line)
+        if images
+          @backgrounds.concat(images)
+        else
+          buf << Inline.render(line)
+        end
         @pos += 1
       end
-      "<p>#{buf.join("<br>\n")}</p>\n"
+      buf.empty? ? "" : "<p>#{buf.join("<br>\n")}</p>\n"
+    end
+
+    # A line made only of bg images becomes the slide background.
+    def backgrounds_in(line)
+      return nil unless IMAGES_ONLY.match?(line)
+
+      images = line.scan(IMAGE).map { |alt, src| Image.new(Inline.escape(alt), Inline.escape(src)) }
+      images.all?(&:background?) ? images : nil
     end
 
     def block_start?(line)
@@ -113,40 +130,15 @@ module Sld
     end
 
     def table
-      header = split_row(@lines[@pos])
-      aligns = split_row(@lines[@pos + 1]).map { |c| alignment(c) }
+      header = @lines[@pos]
+      separator = @lines[@pos + 1]
       @pos += 2
-      html = "<table>\n<thead>\n#{table_row(header, aligns, 'th')}</thead>\n<tbody>\n"
+      rows = []
       while @pos < @lines.length && @lines[@pos].include?("|")
-        html << table_row(split_row(@lines[@pos]), aligns, "td")
+        rows << @lines[@pos]
         @pos += 1
       end
-      html << "</tbody>\n</table>\n"
-    end
-
-    def split_row(line)
-      row = line.strip
-      row = row.delete_prefix("|").delete_suffix("|")
-      row.split("|", -1).map(&:strip)
-    end
-
-    def alignment(cell)
-      left = cell.start_with?(":")
-      right = cell.end_with?(":")
-      return "center" if left && right
-      return "left" if left
-      return "right" if right
-
-      nil
-    end
-
-    def table_row(cells, aligns, tag)
-      html = +"<tr>"
-      cells.each_with_index do |cell, i|
-        style = aligns[i] ? %( style="text-align:#{aligns[i]}") : ""
-        html << "<#{tag}#{style}>#{Inline.render(cell)}</#{tag}>"
-      end
-      html << "</tr>\n"
+      Table.render(header, separator, rows)
     end
 
     def list

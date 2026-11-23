@@ -55,7 +55,18 @@ puts Sld::Renderer.new(deck).render
 | `sld serve` | 自動リロード付きで表示 |
 | `sld pdf` | 16:9 の PDF を出力 |
 
-![Ruby](images/ruby.svg)
+![Ruby h:200 center](images/ruby.svg)
+
+---
+
+![bg right:40% 60%](images/ruby.svg)
+
+## 画像の配置
+
+- `![w:400](a.png)` で大きさを指定
+- `![center](a.png)` で中央寄せ
+- `![bg](a.png)` で背景画像
+- `![bg right:40%](a.png)` で右に画像、左に本文
 
 ---
 

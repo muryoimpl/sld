@@ -42,7 +42,7 @@ module Sld
 
     def self.format(text)
       text = text.gsub(/!\[([^\]]*)\]\(([^)\s]+)\)/) do
-        %(<img src="#{::Regexp.last_match(2)}" alt="#{::Regexp.last_match(1)}">)
+        Image.new(::Regexp.last_match(1), ::Regexp.last_match(2)).to_html
       end
       text = text.gsub(/\[([^\]]+)\]\(([^)\s]+)\)/) do
         %(<a href="#{::Regexp.last_match(2)}">#{::Regexp.last_match(1)}</a>)
