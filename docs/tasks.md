@@ -59,3 +59,8 @@
 - [x] `lib/sld/embedded_assets.rb` を `.gitignore` に追加し、git の管理から外す
 - [x] `EmbedAssets.write`（内容が変わったときだけ書き込む）を追加し、spec_helper から呼んで rspec 実行時に自動生成する
 - [x] `script/build` で生成と Spinel のコンパイルをまとめる
+
+## 10. lang の既定値の変更
+
+- [x] `SLD_LANG` で `<html lang>` の既定値を変更できるようにする（frontmatter の `lang` を優先）
+- [x] README に変更例を記載し、usage に `SLD_LANG` を追加

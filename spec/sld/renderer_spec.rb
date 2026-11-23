@@ -52,6 +52,21 @@ RSpec.describe Sld::Renderer do
       expect(html).to include(%(class="sld-present theme-default"))
     end
 
+    it "uses ja as the default lang" do
+      html = described_class.new(Sld::Deck.parse("# A\n"), default_lang: "ja").render
+      expect(html).to include(%(<html lang="ja">))
+    end
+
+    it "uses the given default lang" do
+      html = described_class.new(Sld::Deck.parse("# A\n"), default_lang: "en").render
+      expect(html).to include(%(<html lang="en">))
+    end
+
+    it "prefers lang in frontmatter over the default lang" do
+      html = described_class.new(Sld::Deck.parse("---\nlang: fr\n---\n# A\n"), default_lang: "en").render
+      expect(html).to include(%(<html lang="fr">))
+    end
+
     it "includes live reload when requested" do
       expect(described_class.new(deck, live_reload: true).render).to include("__mtime")
     end

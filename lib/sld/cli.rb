@@ -17,6 +17,7 @@ module Sld
 
       Environment:
         SLD_CHROME          Path to Chrome / Chromium used by pdf
+        SLD_LANG            Default <html lang> (default: ja)
     TEXT
 
     COMMANDS = %w[build serve pdf].freeze

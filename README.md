@@ -66,7 +66,29 @@ paginate: true
 | `title` | The HTML `<title>` | `sld` |
 | `theme` | `default` / `dark` | `default` |
 | `paginate` | `true` shows page numbers at the bottom right | `false` |
-| `lang` | `<html lang>` | `ja` |
+| `lang` | `<html lang>` | `SLD_LANG`, or `ja` if unset |
+
+### Changing the default `lang`
+
+The `lang` attribute is resolved in this order: `lang` in the frontmatter, the `SLD_LANG` environment variable, then `ja`.
+
+To change the default for all decks, set `SLD_LANG`:
+
+```sh
+# For a single command
+SLD_LANG=en sld build deck.md
+
+# For every command in your shell (e.g. in ~/.bashrc or ~/.zshrc)
+export SLD_LANG=en
+```
+
+To set it for a single deck, use the frontmatter instead. It takes precedence over `SLD_LANG`:
+
+```markdown
+---
+lang: en
+---
+```
 
 ### Supported Markdown
 

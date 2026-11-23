@@ -4,8 +4,9 @@ module Sld
   class Renderer
     LEAD_PATTERN = %r{\A(\s*<h[1-6]>.*?</h[1-6]>\s*)+\z}m
 
-    def initialize(deck, mode: :present, live_reload: false, base_href: nil)
+    def initialize(deck, mode: :present, live_reload: false, base_href: nil, default_lang: Sld.default_lang)
       @deck = deck
+      @default_lang = default_lang
       @mode = mode
       @live_reload = live_reload
       @base_href = base_href
@@ -14,7 +15,7 @@ module Sld
     def render
       <<~HTML
         <!DOCTYPE html>
-        <html lang="#{Inline.escape(meta_string('lang', 'ja'))}">
+        <html lang="#{Inline.escape(meta_string('lang', @default_lang))}">
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

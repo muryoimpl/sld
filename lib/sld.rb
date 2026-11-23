@@ -2,6 +2,13 @@
 
 module Sld
   class Error < StandardError; end
+
+  DEFAULT_LANG = "ja"
+
+  def self.default_lang(env = ENV)
+    lang = env["SLD_LANG"]
+    lang.nil? || lang.empty? ? DEFAULT_LANG : lang
+  end
 end
 
 require_relative "sld/frontmatter"
