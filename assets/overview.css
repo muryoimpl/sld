@@ -1,0 +1,25 @@
+.sld-overview {
+  position: fixed; inset: 0; z-index: 100; overflow-y: auto; display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding: 24px; align-content: start;
+  background: #141414;
+}
+.sld-thumb {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; padding: 0; margin: 0;
+  border: 3px solid transparent; border-radius: 6px; background: #000; cursor: pointer;
+  font: inherit; color: inherit; text-align: left;
+}
+.sld-thumb.current { border-color: #6e7781; }
+.sld-thumb.selected { border-color: #4493f8; }
+.sld-present .sld-thumb .slide {
+  display: flex; position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none;
+}
+.sld-present .sld-thumb .fragment { opacity: 1; }
+.sld-thumb-label {
+  position: absolute; left: 8px; bottom: 6px; padding: 2px 8px; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.65); color: #fff; font: 600 16px system-ui, sans-serif;
+}
+.sld-jump {
+  position: fixed; left: 24px; bottom: 24px; z-index: 101; padding: 8px 16px; border-radius: 6px;
+  background: rgba(0, 0, 0, 0.75); color: #fff; font: 600 28px system-ui, sans-serif;
+}
+.sld-jump[hidden] { display: none; }

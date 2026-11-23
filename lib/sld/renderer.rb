@@ -62,7 +62,7 @@ module Sld
     end
 
     def mode_css
-      print? ? Assets::PRINT_CSS : Assets::PRESENT_CSS + Assets::PRESENTER_CSS
+      print? ? Assets::PRINT_CSS : Assets::PRESENT_CSS + Assets::PRESENTER_CSS + Assets::OVERVIEW_CSS
     end
 
     def slides_html
@@ -118,7 +118,7 @@ module Sld
       end
       return html if print?
 
-      html << script_tag(Assets::PRESENT_JS) << script_tag(Assets::PRESENTER_JS)
+      html << script_tag(Assets::PRESENT_JS) << script_tag(Assets::PRESENTER_JS) << script_tag(Assets::OVERVIEW_JS)
       html << script_tag(Assets::LIVE_RELOAD_JS) if @live_reload
       html
     end

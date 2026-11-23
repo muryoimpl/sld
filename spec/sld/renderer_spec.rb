@@ -173,6 +173,18 @@ RSpec.describe Sld::Renderer do
     end
   end
 
+  describe "slide overview" do
+    it "embeds the overview in present mode after the presenter script" do
+      html = render("# A\n")
+      expect(html).to include(Sld::Assets::OVERVIEW_CSS).and include(Sld::Assets::OVERVIEW_JS)
+      expect(html.index(Sld::Assets::OVERVIEW_JS)).to be > html.index(Sld::Assets::PRESENTER_JS)
+    end
+
+    it "does not embed the overview in print mode" do
+      expect(render("# A\n", mode: :print)).not_to include(Sld::Assets::OVERVIEW_JS)
+    end
+  end
+
   describe "syntax highlighting" do
     let(:code) { "```ruby\nputs 1\n```\n" }
 

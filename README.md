@@ -31,8 +31,18 @@ Chrome is looked up in this order:
 | Home / End | First / last slide |
 | f | Toggle fullscreen |
 | p | Open the presenter view in a new window |
+| o | Open the slide overview |
+| Number keys, then Enter | Go to that page (e.g. `1` `2` Enter for page 12) |
 
 The current page is kept in the URL hash, such as `#3`.
+
+### Slide overview
+
+Press `o` to show all slides as thumbnails. The current slide has a gray border and the selected one a blue border.
+
+- Click a thumbnail, or move with the arrow keys and press Enter, to go to that slide
+- Press Esc or `o` to close it
+- It also works in the presenter view, and moving there also moves the audience window
 
 ### Presenter view
 
@@ -308,6 +318,7 @@ Styles and scripts live in `assets/`.
 | `assets/present.js` | Keyboard controls, step-by-step items, page tracking |
 | `assets/presenter.css` | Presenter view layout, hiding speaker notes |
 | `assets/presenter.js` | Presenter view and syncing it with the audience window |
+| `assets/overview.css` / `assets/overview.js` | Slide overview and going to a page by number |
 | `assets/live_reload.js` | Live reload for `sld serve` |
 | `assets/highlight_init.js` | Runs highlight.js on code blocks with a language |
 | `assets/vendor/highlight.min.js` | highlight.js 11.11.1 (common languages build from cdnjs) |
