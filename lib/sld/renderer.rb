@@ -6,7 +6,7 @@ module Sld
 
     def initialize(deck, mode: :present, live_reload: false, base_href: nil, env: ENV)
       @deck = deck
-      @default_lang = Sld.default_lang(env)
+      @env_lang = env["SLD_LANG"].to_s
       @env_theme = env["SLD_THEME"].to_s
       @mode = mode
       @live_reload = live_reload
@@ -16,7 +16,7 @@ module Sld
     def render
       <<~HTML
         <!DOCTYPE html>
-        <html lang="#{Inline.escape(meta_string('lang', @default_lang))}">
+        <html lang="#{Inline.escape(lang)}">
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,6 +35,12 @@ module Sld
     def meta_string(key, default)
       value = @deck.meta[key]
       value.nil? ? default : value.to_s
+    end
+
+    def lang
+      return @env_lang unless @env_lang.empty?
+
+      meta_string("lang", DEFAULT_LANG)
     end
 
     def title

@@ -80,3 +80,4 @@
 - [x] Renderer の既定値の引数を `env:` にまとめ、spec を環境変数に左右されないようにする
 - [x] README に変更例を記載し、usage に `SLD_THEME` を追加
 - [x] `SLD_THEME` を frontmatter の `theme` より優先するよう変更（`SLD_LANG` は従来どおり frontmatter 優先）
+- [x] `SLD_LANG` も frontmatter の `lang` より優先するよう変更し、`SLD_THEME` と揃える

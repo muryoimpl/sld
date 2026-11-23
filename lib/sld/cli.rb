@@ -17,7 +17,7 @@ module Sld
 
       Environment:
         SLD_CHROME          Path to Chrome / Chromium used by pdf
-        SLD_LANG            Default <html lang> (default: ja)
+        SLD_LANG            <html lang> that overrides the frontmatter
         SLD_THEME           Theme that overrides the frontmatter: default or dark
     TEXT
 

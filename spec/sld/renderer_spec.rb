@@ -87,8 +87,12 @@ RSpec.describe Sld::Renderer do
       expect(render("# A\n", env: { "SLD_LANG" => "en" })).to include(%(<html lang="en">))
     end
 
-    it "prefers lang in frontmatter over SLD_LANG" do
-      expect(render("---\nlang: fr\n---\n# A\n", env: { "SLD_LANG" => "en" })).to include(%(<html lang="fr">))
+    it "prefers SLD_LANG over lang in frontmatter" do
+      expect(render("---\nlang: fr\n---\n# A\n", env: { "SLD_LANG" => "en" })).to include(%(<html lang="en">))
+    end
+
+    it "uses lang in frontmatter when SLD_LANG is empty" do
+      expect(render("---\nlang: fr\n---\n# A\n", env: { "SLD_LANG" => "" })).to include(%(<html lang="fr">))
     end
   end
 

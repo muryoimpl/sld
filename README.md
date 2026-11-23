@@ -93,30 +93,29 @@ Once all items on a slide are shown, the next key press moves to the next slide.
 | `title` | The HTML `<title>` | `sld` |
 | `theme` | `default` / `dark` (overridden by `SLD_THEME`) | `default` |
 | `paginate` | `true` shows page numbers at the bottom right in the browser (PDFs always have them) | `false` |
-| `lang` | `<html lang>` | `SLD_LANG`, or `ja` if unset |
+| `lang` | `<html lang>` (overridden by `SLD_LANG`) | `ja` |
 
 ### Theme and lang from environment variables
 
-`theme` and `lang` can also be set with environment variables. They are resolved in different orders:
+`SLD_THEME` and `SLD_LANG` override `theme` and `lang` for any deck, which is handy for switching them when you present without editing the deck.
 
 | Setting | Resolved in this order |
 |:--|:--|
 | `theme` | `SLD_THEME`, then `theme` in the frontmatter, then `default` |
-| `lang` | `lang` in the frontmatter, then `SLD_LANG`, then `ja` |
+| `lang` | `SLD_LANG`, then `lang` in the frontmatter, then `ja` |
 
-`SLD_THEME` overrides the theme of any deck, which is handy for switching themes when you present. Unknown theme names are ignored, and the next value in the order is used.
-
-`SLD_LANG` only sets the default for decks that do not specify `lang`.
+Empty values are ignored. Unknown theme names are ignored too, and the next value in the order is used.
 
 ```sh
-# Present any deck with the dark theme
-SLD_THEME=dark sld serve deck.md
+# For a single command
+SLD_THEME=dark SLD_LANG=en sld serve deck.md
 
-# Use en for decks without lang, in every shell (e.g. in ~/.bashrc or ~/.zshrc)
+# For every command in your shell (e.g. in ~/.bashrc or ~/.zshrc)
+export SLD_THEME=dark
 export SLD_LANG=en
 ```
 
-To set them for a single deck, use the frontmatter:
+Note that exporting them in your shell overrides the `theme` and `lang` of every deck. To set them for a single deck, use the frontmatter and leave the environment variables unset:
 
 ```markdown
 ---
