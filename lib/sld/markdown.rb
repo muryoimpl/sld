@@ -13,9 +13,12 @@ module Sld
       new(text).render
     end
 
+    attr_reader :notes
+
     def initialize(text)
       @lines = text.gsub("\r\n", "\n").split("\n")
       @pos = 0
+      @notes = []
     end
 
     def render
@@ -77,8 +80,11 @@ module Sld
     end
 
     def skip_comment
+      start = @pos
       @pos += 1 until @pos >= @lines.length || @lines[@pos].include?("-->")
+      note = Note.from_comment(@lines[start..@pos].to_a.join("\n"))
       @pos += 1
+      @notes << note unless note.empty?
     end
 
     def code_block(fence, lang)

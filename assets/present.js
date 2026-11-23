@@ -2,35 +2,40 @@
   var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
   if (slides.length === 0) return;
   var current = 0;
+  var revealed = 0;
+  var listeners = [];
 
   function fragments(i) {
     return Array.prototype.slice.call(slides[i].querySelectorAll(".fragment"));
   }
-  function visibleCount(i) {
-    return fragments(i).filter(function (f) { return f.classList.contains("visible"); }).length;
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
   }
   function fit() {
     var scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
     document.documentElement.style.setProperty("--scale", scale);
   }
-  function show(i, revealed) {
-    i = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach(function (s, n) { s.classList.toggle("active", n === i); });
-    fragments(i).forEach(function (f, n) { f.classList.toggle("visible", n < revealed); });
+  function go(i, count, source) {
+    i = clamp(i, 0, slides.length - 1);
+    count = clamp(count, 0, fragments(i).length);
+    var changed = i !== current || count !== revealed;
     current = i;
+    revealed = count;
+    slides.forEach(function (s, n) { s.classList.toggle("active", n === i); });
+    fragments(i).forEach(function (f, n) { f.classList.toggle("visible", n < count); });
     var hash = "#" + (i + 1);
     if (location.hash !== hash) history.replaceState(null, "", hash);
+    if (changed || source === "init") {
+      listeners.forEach(function (fn) { fn(source || "local"); });
+    }
   }
   function next() {
-    var frags = fragments(current);
-    var count = visibleCount(current);
-    if (count < frags.length) { frags[count].classList.add("visible"); return; }
-    if (current < slides.length - 1) show(current + 1, 0);
+    if (revealed < fragments(current).length) go(current, revealed + 1);
+    else if (current < slides.length - 1) go(current + 1, 0);
   }
   function prev() {
-    var count = visibleCount(current);
-    if (count > 0) { fragments(current)[count - 1].classList.remove("visible"); return; }
-    if (current > 0) show(current - 1, fragments(current - 1).length);
+    if (revealed > 0) go(current, revealed - 1);
+    else if (current > 0) go(current - 1, fragments(current - 1).length);
   }
   function indexFromHash() {
     var n = parseInt(location.hash.replace("#", ""), 10);
@@ -48,22 +53,31 @@
         next(); break;
       case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace":
         prev(); break;
-      case "Home": show(0, 0); break;
-      case "End": show(slides.length - 1, fragments(slides.length - 1).length); break;
+      case "Home": go(0, 0); break;
+      case "End": go(slides.length - 1, fragments(slides.length - 1).length); break;
       case "f": toggleFullscreen(); break;
       default: return;
     }
     e.preventDefault();
   });
   document.addEventListener("click", function (e) {
-    if (e.button === 0 && !e.target.closest("a")) next();
+    if (e.button !== 0 || e.target.closest("a")) return;
+    if (e.target.closest(".sld-presenter") && !e.target.closest(".sld-current")) return;
+    next();
   });
   window.addEventListener("hashchange", function () {
-    if (indexFromHash() !== current) show(indexFromHash(), 0);
+    if (indexFromHash() !== current) go(indexFromHash(), 0);
   });
   window.addEventListener("resize", fit);
 
-  window.sld = { visibleCount: function () { return visibleCount(current); } };
+  window.sld = {
+    slides: slides,
+    fragments: fragments,
+    current: function () { return current; },
+    visibleCount: function () { return revealed; },
+    go: go,
+    onChange: function (fn) { listeners.push(fn); }
+  };
 
   var restored = 0;
   try {
@@ -71,5 +85,6 @@
     sessionStorage.removeItem("sld-fragments");
   } catch (e) {}
   fit();
-  show(indexFromHash(), restored);
+  current = -1;
+  go(indexFromHash(), restored);
 })();

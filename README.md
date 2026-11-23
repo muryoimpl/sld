@@ -14,7 +14,7 @@ To run it with CRuby, first generate the file that embeds the CSS and JS with `r
 
 ### PDF export
 
-`sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), all step-by-step items are shown, and page numbers are always added regardless of `paginate`.
+`sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), all step-by-step items are shown, and page numbers are always added regardless of `paginate`. Speaker notes are not included.
 
 Chrome is looked up in this order:
 
@@ -30,8 +30,19 @@ Chrome is looked up in this order:
 | ← / ↑ / PageUp / Backspace | Previous (hides the last revealed step-by-step item if any) |
 | Home / End | First / last slide |
 | f | Toggle fullscreen |
+| p | Open the presenter view in a new window |
 
 The current page is kept in the URL hash, such as `#3`.
+
+### Presenter view
+
+Press `p` to open the presenter view in a new window. Move that window to your own screen and show the original window to the audience.
+
+- It shows the current slide, the next slide, the [speaker notes](#speaker-notes), the page number, the elapsed time, and the current time
+- Items that are not revealed yet are shown faded on the current slide
+- The two windows stay in sync: moving in either one moves the other, even after one of them is reloaded
+- Click the elapsed time to reset it
+- It works both with `sld serve` and with an HTML file from `sld build` opened directly
 
 ## Syntax
 
@@ -58,6 +69,26 @@ paginate: true
 - A block enclosed by `---` at the top of the file is the frontmatter
 - After that, a line containing only `---` separates slides (except inside code blocks)
 - Slides that contain only headings are centered
+
+### Speaker notes
+
+HTML comments in a slide become its speaker notes. They are shown only in the [presenter view](#presenter-view), not on the slides or in PDFs:
+
+```markdown
+## Agenda
+
+- Background
+- Demo
+
+<!--
+Keep the background short.
+- Show the demo before 10 minutes
+-->
+```
+
+- Notes can use Markdown, such as lists and `code`
+- When a slide has more than one comment, they are joined in order
+- `<!-- -->` inside a code block is code, not a note
 
 ### Step-by-step lists
 
@@ -196,7 +227,7 @@ The built-in themes in [`assets/themes/`](assets/themes/) are written the same w
 - Fenced code (```` ``` ```` / `~~~`), highlighted when a language is given (see [Code highlighting](#code-highlighting))
 - Blockquotes and GFM tables (alignment with `:--` / `:-:` / `--:`)
 - Inline: `code`, `**strong**`, `*em*`, `~~del~~`, links, and images
-- `<!-- -->` comments are not rendered
+- `<!-- -->` comments become speaker notes and are not shown on the slides
 
 Relative paths, such as image paths, are resolved against the directory of the Markdown file.
 
@@ -247,6 +278,8 @@ Styles and scripts live in `assets/`.
 | `assets/present.css` | Browser presentation (16:9 fitting, step-by-step items) |
 | `assets/print.css` | PDF export |
 | `assets/present.js` | Keyboard controls, step-by-step items, page tracking |
+| `assets/presenter.css` | Presenter view layout, hiding speaker notes |
+| `assets/presenter.js` | Presenter view and syncing it with the audience window |
 | `assets/live_reload.js` | Live reload for `sld serve` |
 | `assets/highlight_init.js` | Runs highlight.js on code blocks with a language |
 | `assets/vendor/highlight.min.js` | highlight.js 11.11.1 (common languages build from cdnjs) |

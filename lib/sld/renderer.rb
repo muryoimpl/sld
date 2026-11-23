@@ -61,20 +61,28 @@ module Sld
     end
 
     def mode_css
-      print? ? Assets::PRINT_CSS : Assets::PRESENT_CSS
+      print? ? Assets::PRINT_CSS : Assets::PRESENT_CSS + Assets::PRESENTER_CSS
     end
 
     def slides_html
       total = @deck.slides.length
       html = +""
       @deck.slides.each_with_index do |source, i|
-        body = Markdown.render(source)
+        markdown = Markdown.new(source)
+        body = markdown.render
         klass = LEAD_PATTERN.match?(body) ? "slide lead" : "slide"
         html << %(<section class="#{klass}" data-index="#{i + 1}">\n#{body})
         html << %(<footer class="page-number">#{i + 1} / #{total}</footer>\n) if paginate?
+        html << notes_html(markdown.notes)
         html << "</section>\n"
       end
       html
+    end
+
+    def notes_html(notes)
+      return "" if print? || notes.empty?
+
+      %(<aside class="notes">\n#{Markdown.render(notes.join("\n\n"))}</aside>\n)
     end
 
     def scripts(slides)
@@ -84,7 +92,7 @@ module Sld
       end
       return html if print?
 
-      html << script_tag(Assets::PRESENT_JS)
+      html << script_tag(Assets::PRESENT_JS) << script_tag(Assets::PRESENTER_JS)
       html << script_tag(Assets::LIVE_RELOAD_JS) if @live_reload
       html
     end

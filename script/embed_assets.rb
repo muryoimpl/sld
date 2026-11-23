@@ -14,6 +14,8 @@ module EmbedAssets
     "PRESENT_CSS" => "present.css",
     "PRINT_CSS" => "print.css",
     "PRESENT_JS" => "present.js",
+    "PRESENTER_CSS" => "presenter.css",
+    "PRESENTER_JS" => "presenter.js",
     "LIVE_RELOAD_JS" => "live_reload.js",
     "HIGHLIGHT_JS" => "vendor/highlight.min.js",
     "HIGHLIGHT_INIT_JS" => "highlight_init.js"

@@ -120,4 +120,36 @@ RSpec.describe Sld::Markdown do
       expect(render("<!-- note -->\na\n<!--\nmulti\n-->\n")).to eq("<p>a</p>\n")
     end
   end
+
+  describe "#notes" do
+    def notes(text)
+      md = described_class.new(text)
+      md.render
+      md.notes
+    end
+
+    it "is empty without comments" do
+      expect(notes("# A\n")).to eq([])
+    end
+
+    it "collects single and multi line comments" do
+      expect(notes("<!-- first -->\n# A\n<!--\nsecond\nthird\n-->\n")).to eq(%W[first second\nthird])
+    end
+
+    it "removes the common indentation and keeps nested lists" do
+      expect(notes("<!--\n  - a\n    - b\n-->\n")).to eq(["- a\n  - b"])
+    end
+
+    it "keeps text on the opening and closing lines" do
+      expect(notes("<!-- start\nend -->\n")).to eq(["start\nend"])
+    end
+
+    it "ignores empty comments" do
+      expect(notes("<!-- -->\n<!--\n\n-->\n")).to eq([])
+    end
+
+    it "does not treat comments in code blocks as notes" do
+      expect(notes("```html\n<!-- code -->\n```\n")).to eq([])
+    end
+  end
 end

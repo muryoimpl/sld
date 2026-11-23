@@ -10,6 +10,7 @@ end
 require_relative "sld/frontmatter"
 require_relative "sld/deck"
 require_relative "sld/inline"
+require_relative "sld/note"
 require_relative "sld/markdown"
 require_relative "sld/embedded_assets"
 require_relative "sld/theme"

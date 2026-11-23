@@ -115,6 +115,35 @@ RSpec.describe Sld::Renderer do
     end
   end
 
+  describe "speaker notes" do
+    let(:noted) { "# Title\n<!-- say hello -->\n---\n## B\n<!--\n- one\n-->\n<!-- two -->\n" }
+
+    it "renders notes as an aside in each slide" do
+      html = render(noted)
+      expect(html).to include(%(<aside class="notes">\n<p>say hello</p>\n</aside>\n</section>))
+      expect(html).to include(%(<aside class="notes">\n<ul>\n<li>one</li>\n</ul>\n<p>two</p>\n</aside>))
+    end
+
+    it "keeps heading-only slides with notes as lead" do
+      expect(render(noted)).to include(%(<section class="slide lead" data-index="1">))
+    end
+
+    it "omits the aside for slides without notes" do
+      expect(render("# A\n")).not_to include("<aside")
+    end
+
+    it "does not include notes in print mode" do
+      html = render(noted, mode: :print)
+      expect(html).not_to include("<aside")
+      expect(html).not_to include("say hello")
+    end
+
+    it "embeds the presenter view in present mode only" do
+      expect(render("# A\n")).to include(Sld::Assets::PRESENTER_CSS).and include(Sld::Assets::PRESENTER_JS)
+      expect(render("# A\n", mode: :print)).not_to include(Sld::Assets::PRESENTER_JS)
+    end
+  end
+
   describe "syntax highlighting" do
     let(:code) { "```ruby\nputs 1\n```\n" }
 
