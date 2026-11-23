@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # The composite action lives outside .github/workflows, so list it too.
+    directories:
+      - /
+      - /.github/actions/setup-spinel
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -347,6 +347,8 @@ GitHub Actions runs these:
 
 Spinel is pinned to one commit (`SPINEL_REF` in both workflows) and its build is cached. Update the commit deliberately in both files.
 
+Actions are pinned to commit SHAs, with the version in a comment. Dependabot (`.github/dependabot.yml`) checks them weekly, including the composite action in `.github/actions/setup-spinel`, and opens one grouped pull request that updates both the SHA and the comment.
+
 To release a new version:
 
 1. Update `Sld::VERSION` in `lib/sld/version.rb` and commit it

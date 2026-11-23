@@ -141,3 +141,5 @@
 - [x] CI: push / PR で rspec と RuboCop、Linux で Spinel バイナリを作り build / pdf を試す
 - [x] リリース: `v*` タグの push で、タグとバージョンの一致を確認し、Linux x86_64 のバイナリを GitHub Release に添付する
 - [x] README にインストール方法とリリース手順を記載する
+- [x] GitHub Actions 上で CI が通ることを確認（smoke test と Spinel のキャッシュ保存を含む）
+- [x] action をコミットハッシュで指定し、Dependabot（github-actions、週次、composite action を含む）を設定する
