@@ -1,98 +1,98 @@
 # sld
 
-Markdown からブラウザで動く 16:9 のスライドを生成し、SpeakerDeck などにアップロードできる PDF も出力する CLI です。Ruby の標準ライブラリだけで書かれており、[Spinel](https://github.com/matz/spinel) で単一バイナリにできます。
+A CLI that turns Markdown into 16:9 slides you present in the browser, and exports PDFs you can upload to SpeakerDeck and similar services. It is written using only the Ruby standard library, so it can be compiled into a single binary with [Spinel](https://github.com/matz/spinel).
 
-## 使い方
+## Usage
 
 ```sh
-sld build deck.md [-o deck.html]   # 単一の HTML を出力
-sld serve deck.md [-p 4567]        # http://localhost:4567/ で表示。保存すると自動リロード
-sld pdf   deck.md [-o deck.pdf]    # headless Chrome で 16:9 の PDF を出力
+sld build deck.md [-o deck.html]   # Write a single HTML file
+sld serve deck.md [-p 4567]        # Serve at http://localhost:4567/ and reload on save
+sld pdf   deck.md [-o deck.pdf]    # Export a 16:9 PDF with headless Chrome
 ```
 
-CRuby で実行する場合は、先に `ruby script/embed_assets.rb` で CSS / JS を埋め込んだファイルを生成してから `ruby bin/sld build examples/sample.md` のように実行します。
+To run it with CRuby, first generate the file that embeds the CSS and JS with `ruby script/embed_assets.rb`, then run a command such as `ruby bin/sld build examples/sample.md`.
 
-### PDF 出力
+### PDF export
 
-`sld pdf` は Chrome / Chromium を headless で起動して PDF を生成します。1 スライドが 1 ページ（1280×720px = 960×540pt、16:9）になり、段階表示の項目はすべて表示された状態で出力されます。
+`sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), and all step-by-step items are shown.
 
-Chrome は次の順に探します。
+Chrome is looked up in this order:
 
-1. 環境変数 `SLD_CHROME`
-2. `PATH` 上の `google-chrome-stable`、`google-chrome`、`chromium`、`chromium-browser`、`chrome`
+1. The `SLD_CHROME` environment variable
+2. `google-chrome-stable`, `google-chrome`, `chromium`, `chromium-browser`, or `chrome` on `PATH`
 3. `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
 
-## 操作
+## Controls
 
-| キー | 動作 |
+| Key | Action |
 |:--|:--|
-| → / ↓ / PageDown / Space / Enter / クリック | 次へ（未表示の段階表示項目があれば 1 つ表示） |
-| ← / ↑ / PageUp / Backspace | 前へ（表示済みの段階表示項目があれば 1 つ隠す） |
-| Home / End | 最初 / 最後のスライド |
-| f | フルスクリーン切り替え |
+| → / ↓ / PageDown / Space / Enter / Click | Next (reveals the next step-by-step item if any are hidden) |
+| ← / ↑ / PageUp / Backspace | Previous (hides the last revealed step-by-step item if any) |
+| Home / End | First / last slide |
+| f | Toggle fullscreen |
 
-現在のページは URL の `#3` のような hash に保持されます。
+The current page is kept in the URL hash, such as `#3`.
 
-## 記法
+## Syntax
 
 ```markdown
 ---
-title: 発表タイトル
+title: My Talk
 theme: default
 paginate: true
 ---
 
-# タイトルスライド
+# Title slide
 
-## サブタイトル
+## Subtitle
 
 ---
 
-## 2 枚目
+## Second slide
 
-- 通常のリスト
-* `*` のリストは 1 項目ずつ表示（段階表示）
-1) `1)` の番号付きリストも段階表示
+- A regular list
+* Items in a `*` list appear one at a time (step-by-step)
+1) Ordered lists written with `1)` are step-by-step too
 ```
 
-- ファイル先頭の `---` で囲んだブロックは frontmatter
-- 以降の `---` だけの行でスライドを区切る（コードブロック内は除く）
-- 見出しだけのスライドは中央寄せで表示
+- A block enclosed by `---` at the top of the file is the frontmatter
+- After that, a line containing only `---` separates slides (except inside code blocks)
+- Slides that contain only headings are centered
 
-### frontmatter
+### Frontmatter
 
-| キー | 値 | 既定値 |
+| Key | Value | Default |
 |:--|:--|:--|
-| `title` | HTML の `<title>` | `sld` |
+| `title` | The HTML `<title>` | `sld` |
 | `theme` | `default` / `dark` | `default` |
-| `paginate` | `true` で右下にページ番号 | `false` |
+| `paginate` | `true` shows page numbers at the bottom right | `false` |
 | `lang` | `<html lang>` | `ja` |
 
-### 対応する Markdown
+### Supported Markdown
 
-- 見出し（`#`〜`######`）、段落（改行はそのまま改行として表示）
-- リスト（`-` / `+` / `*` / `1.` / `1)`、インデントでネスト）
-- fenced code（```` ``` ```` / `~~~`、言語名は `language-xxx` class になる）
-- 引用、GFM の表（`:--` / `:-:` / `--:` で揃え指定）
-- inline: `code`、`**strong**`、`*em*`、`~~del~~`、リンク、画像
-- `<!-- -->` のコメントは出力しない
+- Headings (`#` to `######`) and paragraphs (line breaks are kept as line breaks)
+- Lists (`-` / `+` / `*` / `1.` / `1)`, nested by indentation)
+- Fenced code (```` ``` ```` / `~~~`; the language name becomes a `language-xxx` class)
+- Blockquotes and GFM tables (alignment with `:--` / `:-:` / `--:`)
+- Inline: `code`, `**strong**`, `*em*`, `~~del~~`, links, and images
+- `<!-- -->` comments are not rendered
 
-画像などの相対パスは Markdown ファイルのあるディレクトリを基準に解決されます。
+Relative paths, such as image paths, are resolved against the directory of the Markdown file.
 
-## Spinel でバイナリ化
+## Building a binary with Spinel
 
 ```sh
 git clone https://github.com/matz/spinel
 cd spinel && make deps && make && cd -
-SPINEL=spinel/bin/spinel script/build      # ./sld を出力（script/build PATH で出力先を指定）
+SPINEL=spinel/bin/spinel script/build      # Writes ./sld (pass a path to script/build to change it)
 ./sld build examples/sample.md
 ```
 
-`script/build` は `assets/` から `lib/sld/embedded_assets.rb` を生成してから Spinel でコンパイルします。`spinel` が PATH にあれば `SPINEL` は不要です。
+`script/build` generates `lib/sld/embedded_assets.rb` from `assets/` and then compiles with Spinel. If `spinel` is on `PATH`, `SPINEL` is not needed.
 
-生成されたバイナリの実行時依存は libc と libm だけです。Spinel でコンパイルできるよう、gem・`IO.popen`・`eval` や動的なメタプログラミングは使っていません。
+The resulting binary depends only on libc and libm at runtime. To stay compilable with Spinel, sld does not use gems, `IO.popen`, `eval`, or dynamic metaprogramming.
 
-## 開発
+## Development
 
 ```sh
 bundle install
@@ -100,19 +100,19 @@ bundle exec rspec
 bundle exec rubocop lib/ spec/ bin/ script/
 ```
 
-### CSS / JS の編集
+### Editing CSS / JS
 
-スタイルと操作用スクリプトは `assets/` にあります。
+Styles and scripts live in `assets/`.
 
-| ファイル | 用途 |
+| File | Purpose |
 |:--|:--|
-| `assets/base.css` | スライド共通のスタイルとテーマ |
-| `assets/present.css` | ブラウザ表示（16:9 のフィット、段階表示） |
-| `assets/print.css` | PDF 出力 |
-| `assets/present.js` | キー操作、段階表示、ページ保持 |
-| `assets/live_reload.js` | `sld serve` の自動リロード |
+| `assets/base.css` | Common slide styles and themes |
+| `assets/present.css` | Browser presentation (16:9 fitting, step-by-step items) |
+| `assets/print.css` | PDF export |
+| `assets/present.js` | Keyboard controls, step-by-step items, page tracking |
+| `assets/live_reload.js` | Live reload for `sld serve` |
 
-Spinel のバイナリに同梱するため、これらは `lib/sld/embedded_assets.rb` に文字列定数として埋め込みます。このファイルは生成物なので git では管理していません。
+To bundle them into the Spinel binary, they are embedded as string constants in `lib/sld/embedded_assets.rb`. That file is generated, so it is not tracked by git.
 
-- `bundle exec rspec` と `script/build` は実行のたびに自動で生成し直す
-- `ruby bin/sld` を直接実行する場合は、`assets/` を編集した後に `ruby script/embed_assets.rb` を実行する
+- `bundle exec rspec` and `script/build` regenerate it on every run
+- When running `ruby bin/sld` directly, run `ruby script/embed_assets.rb` after editing `assets/`
