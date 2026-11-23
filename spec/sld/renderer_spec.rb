@@ -84,6 +84,17 @@ RSpec.describe Sld::Renderer do
       expect(html).not_to include("ArrowRight")
     end
 
+    it "includes page numbers even without paginate" do
+      html = described_class.new(Sld::Deck.parse("# A\n---\n# B\n"), mode: :print).render
+      expect(html).to include(%(<footer class="page-number">1 / 2</footer>))
+        .and include(%(<footer class="page-number">2 / 2</footer>))
+    end
+
+    it "includes page numbers even when paginate is false" do
+      html = described_class.new(Sld::Deck.parse("---\npaginate: false\n---\n# A\n"), mode: :print).render
+      expect(html).to include(%(<footer class="page-number">1 / 1</footer>))
+    end
+
     it "sets the base href" do
       expect(html).to include(%(<base href="file:///tmp/deck/">))
     end

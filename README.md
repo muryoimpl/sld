@@ -14,7 +14,7 @@ To run it with CRuby, first generate the file that embeds the CSS and JS with `r
 
 ### PDF export
 
-`sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), and all step-by-step items are shown.
+`sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), all step-by-step items are shown, and page numbers are always added regardless of `paginate`.
 
 Chrome is looked up in this order:
 
@@ -65,7 +65,7 @@ paginate: true
 |:--|:--|:--|
 | `title` | The HTML `<title>` | `sld` |
 | `theme` | `default` / `dark` | `default` |
-| `paginate` | `true` shows page numbers at the bottom right | `false` |
+| `paginate` | `true` shows page numbers at the bottom right in the browser (PDFs always have them) | `false` |
 | `lang` | `<html lang>` | `SLD_LANG`, or `ja` if unset |
 
 ### Changing the default `lang`

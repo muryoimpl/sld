@@ -64,3 +64,7 @@
 
 - [x] `SLD_LANG` で `<html lang>` の既定値を変更できるようにする（frontmatter の `lang` を優先）
 - [x] README に変更例を記載し、usage に `SLD_LANG` を追加
+
+## 11. PDF のページ番号
+
+- [x] PDF 生成時（print モード）は `paginate` に関係なくページ番号を付ける

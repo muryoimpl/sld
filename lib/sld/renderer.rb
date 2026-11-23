@@ -46,7 +46,7 @@ module Sld
     end
 
     def paginate?
-      @deck.meta["paginate"] == true
+      print? || @deck.meta["paginate"] == true
     end
 
     def print?
