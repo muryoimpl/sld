@@ -7,6 +7,7 @@ AllCops:
   SuggestExtensions: false
   Exclude:
     - "vendor/**/*"
+    - "lib/sld/embedded_assets.rb"
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
@@ -29,6 +30,3 @@ RSpec/MultipleExpectations:
 RSpec/ExampleLength:
   Max: 15
 
-Metrics/ModuleLength:
-  Exclude:
-    - "lib/sld/assets.rb"

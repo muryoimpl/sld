@@ -47,3 +47,9 @@
 
 - [x] Spinel でバイナリ化して build / pdf を確認
 - [x] README.md に使い方と記法を記載
+
+## 8. CSS / JS のファイル分離
+
+- [x] CSS / JS を `assets/` の単独ファイルに切り出す
+- [x] `script/embed_assets.rb` で `lib/sld/embedded_assets.rb` を生成し、同期を spec で検査する
+- [x] 出力 HTML が変わらないこと、Spinel でバイナリ化できることを確認

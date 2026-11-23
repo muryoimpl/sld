@@ -1,0 +1,4 @@
+@page { size: 1280px 720px; margin: 0; }
+html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sld-print .slide { break-after: page; page-break-after: always; }
+.sld-print .slide:last-child { break-after: auto; page-break-after: auto; }

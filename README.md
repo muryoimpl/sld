@@ -95,5 +95,25 @@ spinel/bin/spinel bin/sld -o sld
 ```sh
 bundle install
 bundle exec rspec
-bundle exec rubocop lib/ spec/ bin/
+bundle exec rubocop lib/ spec/ bin/ script/
 ```
+
+### CSS / JS の編集
+
+スタイルと操作用スクリプトは `assets/` にあります。
+
+| ファイル | 用途 |
+|:--|:--|
+| `assets/base.css` | スライド共通のスタイルとテーマ |
+| `assets/present.css` | ブラウザ表示（16:9 のフィット、段階表示） |
+| `assets/print.css` | PDF 出力 |
+| `assets/present.js` | キー操作、段階表示、ページ保持 |
+| `assets/live_reload.js` | `sld serve` の自動リロード |
+
+Spinel のバイナリに同梱するため、これらは `lib/sld/embedded_assets.rb` に文字列定数として埋め込んでいます。`assets/` を編集したら次を実行してください。
+
+```sh
+ruby script/embed_assets.rb
+```
+
+生成ファイルが `assets/` と食い違っていると `bundle exec rspec` が失敗します。
