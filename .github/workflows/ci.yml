@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Spinel commit sld is known to compile with. Update it deliberately.
+  SPINEL_REF: 5b41c52d31ff0087a7aa192122680daade9e6e77
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Run specs
+        run: bundle exec rspec
+      - name: Run RuboCop
+        run: bundle exec rubocop lib/ spec/ bin/ script/
+
+  binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+      - uses: ./.github/actions/setup-spinel
+        with:
+          ref: ${{ env.SPINEL_REF }}
+      # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs.
+      - name: Allow Chrome's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build the binary
+        run: script/build sld
+      - name: Smoke-test the binary
+        run: script/smoke_test ./sld

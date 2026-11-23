@@ -1,0 +1,32 @@
+name: Set up Spinel
+description: Build Spinel at a pinned commit and put it on PATH
+inputs:
+  ref:
+    description: The Spinel commit to build
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore the Spinel build
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/spinel
+        key: spinel-${{ runner.os }}-${{ runner.arch }}-${{ inputs.ref }}
+
+    - name: Build Spinel
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        SPINEL_REF: ${{ inputs.ref }}
+        SPINEL_DIR: ${{ runner.temp }}/spinel
+      run: |
+        git init -q "$SPINEL_DIR"
+        git -C "$SPINEL_DIR" fetch -q --depth 1 https://github.com/matz/spinel "$SPINEL_REF"
+        git -C "$SPINEL_DIR" checkout -q FETCH_HEAD
+        make -C "$SPINEL_DIR" deps
+        make -C "$SPINEL_DIR" -j"$(nproc)"
+
+    - name: Add Spinel to PATH
+      shell: bash
+      run: echo "$RUNNER_TEMP/spinel/bin" >> "$GITHUB_PATH"

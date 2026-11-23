@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "sld/version"
+
 module Sld
   class Error < StandardError; end
 

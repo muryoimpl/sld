@@ -133,3 +133,11 @@
 - [x] `sld serve`、発表者ビュー、スライド一覧ではみ出しを表示する（build した HTML の発表画面には出さない）
 - [x] `sld pdf`: Chrome で描画した DOM からはみ出したスライドを調べ、警告を出す
 - [x] README に記載し、ブラウザと PDF で確認
+
+## 20. CI とリリース
+
+- [x] `Sld::VERSION`（0.1.0）を追加し、`sld --version` / `sld version` で表示する
+- [x] Spinel のビルドを composite action にまとめる（動作を確認したコミットに固定し、ビルド結果をキャッシュする）
+- [x] CI: push / PR で rspec と RuboCop、Linux で Spinel バイナリを作り build / pdf を試す
+- [x] リリース: `v*` タグの push で、タグとバージョンの一致を確認し、Linux x86_64 のバイナリを GitHub Release に添付する
+- [x] README にインストール方法とリリース手順を記載する

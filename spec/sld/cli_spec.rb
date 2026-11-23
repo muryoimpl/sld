@@ -30,6 +30,15 @@ RSpec.describe Sld::CLI do
       expect(err.string).to include("Usage: sld")
     end
 
+    it "prints the version" do
+      %w[version --version -v].each do |arg|
+        out.truncate(0)
+        out.rewind
+        expect(run(arg)).to eq(0)
+        expect(out.string).to eq("sld #{Sld::VERSION}\n")
+      end
+    end
+
     it "prints usage for help" do
       expect(run("help")).to eq(0)
       expect(out.string).to include("Usage: sld")

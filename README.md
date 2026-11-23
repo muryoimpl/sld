@@ -2,6 +2,20 @@
 
 A CLI that turns Markdown into 16:9 slides you present in the browser, and exports PDFs you can upload to SpeakerDeck and similar services. It is written using only the Ruby standard library, so it can be compiled into a single binary with [Spinel](https://github.com/matz/spinel).
 
+## Installation
+
+Download the binary for Linux x86_64 from [Releases](https://github.com/muryoimpl/sld/releases). It is built on Ubuntu 24.04 and needs glibc 2.39 or later.
+
+```sh
+gh release download --repo muryoimpl/sld --pattern '*linux-x86_64.tar.gz*'
+sha256sum -c sld-*-linux-x86_64.tar.gz.sha256
+tar xzf sld-*-linux-x86_64.tar.gz
+install sld-*-linux-x86_64/sld ~/.local/bin/
+sld --version
+```
+
+On other platforms, [build it with Spinel](#building-a-binary-with-spinel) or run it with CRuby.
+
 ## Usage
 
 ```sh
@@ -302,12 +316,15 @@ puts "Hello"
 
 ```sh
 git clone https://github.com/matz/spinel
+git -C spinel checkout 5b41c52d31ff0087a7aa192122680daade9e6e77   # the commit CI uses
 cd spinel && make deps && make && cd -
 SPINEL=spinel/bin/spinel script/build      # Writes ./sld (pass a path to script/build to change it)
 ./sld build examples/sample.md
 ```
 
 `script/build` generates `lib/sld/embedded_assets.rb` from `assets/` and then compiles with Spinel. If `spinel` is on `PATH`, `SPINEL` is not needed.
+
+`script/smoke_test ./sld` checks the binary: its version, that it writes the same HTML as CRuby, and that it can export a PDF.
 
 The resulting binary depends only on libc and libm at runtime. To stay compilable with Spinel, sld does not use gems, `IO.popen`, `eval`, or dynamic metaprogramming.
 
@@ -318,6 +335,27 @@ bundle install
 bundle exec rspec
 bundle exec rubocop lib/ spec/ bin/ script/
 ```
+
+### CI and releases
+
+GitHub Actions runs these:
+
+| Workflow | When | What |
+|:--|:--|:--|
+| `CI` | Push to `main` and pull requests | Specs and RuboCop, then builds the binary with Spinel and runs `script/smoke_test` |
+| `Release` | Push of a `v*` tag | Checks that the tag matches `Sld::VERSION`, runs the specs, builds and smoke-tests the binary, and attaches `sld-<version>-linux-x86_64.tar.gz` and its SHA-256 to a GitHub release |
+
+Spinel is pinned to one commit (`SPINEL_REF` in both workflows) and its build is cached. Update the commit deliberately in both files.
+
+To release a new version:
+
+1. Update `Sld::VERSION` in `lib/sld/version.rb` and commit it
+2. Tag the commit and push the tag:
+
+   ```sh
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
 
 ### Editing CSS / JS
 

@@ -9,6 +9,7 @@ module Sld
         build   Write a single HTML file
         serve   Start a local server with live reload
         pdf     Export a 16:9 PDF with headless Chrome
+        version Show the version
         help    Show this message
 
       Options:
@@ -33,7 +34,9 @@ module Sld
 
     def run
       command = @options[:command]
-      return usage(@out, 0) if %w[help -h --help].include?(command)
+      info = info_command(command)
+      return info if info
+
       return usage(@err, 1) if command.nil? || @options[:input].nil?
       return fail_with("Unknown command: #{command}") unless COMMANDS.include?(command)
       return fail_with("File not found: #{@options[:input]}") unless File.file?(@options[:input])
@@ -100,6 +103,18 @@ module Sld
       input = @options[:input]
       base = input.end_with?(".md") ? input[0...-3] : input
       base + ext
+    end
+
+    def info_command(command)
+      return usage(@out, 0) if %w[help -h --help].include?(command)
+      return version if %w[version -v --version].include?(command)
+
+      nil
+    end
+
+    def version
+      @out.puts "sld #{VERSION}"
+      0
     end
 
     def usage(io, code)

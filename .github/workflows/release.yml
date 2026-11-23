@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  # Keep in sync with the CI workflow.
+  SPINEL_REF: 5b41c52d31ff0087a7aa192122680daade9e6e77
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Check that the tag matches Sld::VERSION
+        run: |
+          version="$(ruby -r ./lib/sld/version -e 'print Sld::VERSION')"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Sld::VERSION ($version)"
+            exit 1
+          fi
+
+      - name: Run specs
+        run: bundle exec rspec
+
+      - uses: ./.github/actions/setup-spinel
+        with:
+          ref: ${{ env.SPINEL_REF }}
+      # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs.
+      - name: Allow Chrome's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build the binary
+        run: script/build sld
+      - name: Smoke-test the binary
+        run: script/smoke_test ./sld
+
+      - name: Package
+        run: |
+          name="sld-${GITHUB_REF_NAME#v}-linux-x86_64"
+          mkdir -p "dist/$name"
+          cp sld README.md LICENSE assets/vendor/highlight.js.LICENSE "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.sha256 \
+            --verify-tag --generate-notes --title "sld $GITHUB_REF_NAME"
