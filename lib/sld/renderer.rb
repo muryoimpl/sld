@@ -14,6 +14,7 @@ module Sld
     end
 
     def render
+      slides = slides_html
       <<~HTML
         <!DOCTYPE html>
         <html lang="#{Inline.escape(lang)}">
@@ -25,7 +26,7 @@ module Sld
         #{Assets::BASE_CSS}#{mode_css}#{@theme.css}</style>
         </head>
         <body class="sld-#{@mode} theme-#{@theme.name}">
-        #{slides_html}#{scripts}</body>
+        #{slides}#{scripts(slides)}</body>
         </html>
       HTML
     end
@@ -76,12 +77,21 @@ module Sld
       html
     end
 
-    def scripts
-      return "" if print?
+    def scripts(slides)
+      html = +""
+      if slides.include?('<code class="language-')
+        html << script_tag(Assets::HIGHLIGHT_JS) << script_tag(Assets::HIGHLIGHT_INIT_JS)
+      end
+      return html if print?
 
-      html = "<script>\n#{Assets::PRESENT_JS}</script>\n"
-      html << "<script>\n#{Assets::LIVE_RELOAD_JS}</script>\n" if @live_reload
+      html << script_tag(Assets::PRESENT_JS)
+      html << script_tag(Assets::LIVE_RELOAD_JS) if @live_reload
       html
+    end
+
+    # "</script" inside an inline script would end the element early.
+    def script_tag(source)
+      "<script>\n#{source.gsub('</script', '<\\/script')}</script>\n"
     end
   end
 end

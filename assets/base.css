@@ -40,3 +40,14 @@ html, body { margin: 0; padding: 0; }
 .slide img { max-width: 100%; max-height: 520px; object-fit: contain; }
 .slide del { color: var(--muted); }
 .page-number { position: absolute; right: 36px; bottom: 20px; font-size: 20px; color: var(--muted); }
+.hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-deletion { color: var(--hl-keyword, var(--accent)); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-char.escape_, .hljs-template-tag { color: var(--hl-string, var(--fg)); }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet, .hljs-link { color: var(--hl-number, var(--accent)); }
+.hljs-comment, .hljs-quote { color: var(--hl-comment, var(--muted)); font-style: italic; }
+.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class { color: var(--hl-title, var(--fg)); }
+.hljs-type, .hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title { color: var(--hl-type, var(--accent)); }
+.hljs-variable, .hljs-attr, .hljs-attribute, .hljs-property, .hljs-params, .hljs-template-variable,
+.hljs-selector-attr, .hljs-selector-pseudo, .hljs-name { color: var(--hl-variable, var(--fg)); }
+.hljs-meta, .hljs-meta .hljs-keyword { color: var(--hl-meta, var(--muted)); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }

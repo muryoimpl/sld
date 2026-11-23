@@ -7,6 +7,14 @@
   --code-fg: #1f2328;
   --border: #d1d9e0;
   --quote: #59636e;
+  --hl-keyword: #cf222e;
+  --hl-string: #0a3069;
+  --hl-number: #0550ae;
+  --hl-comment: #59636e;
+  --hl-title: #6639ba;
+  --hl-type: #953800;
+  --hl-variable: #0550ae;
+  --hl-meta: #0550ae;
 }
 
 .slide {

@@ -7,4 +7,12 @@
   --code-fg: #1f2328;
   --border: #d0d7de;
   --quote: #57606a;
+  --hl-keyword: #c0392b;
+  --hl-string: #2e7d32;
+  --hl-number: #1565c0;
+  --hl-comment: #6e7781;
+  --hl-title: #6a1b9a;
+  --hl-type: #ad5f00;
+  --hl-variable: #1565c0;
+  --hl-meta: #6e7781;
 }

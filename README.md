@@ -165,6 +165,21 @@ A theme sets these CSS variables on `:root`:
 }
 ```
 
+Code highlighting colors are set the same way. Any color you leave out falls back to one of the colors above:
+
+```css
+:root {
+  --hl-keyword: #859900;   /* keywords (falls back to --accent) */
+  --hl-string: #2aa198;    /* strings (--fg) */
+  --hl-number: #d33682;    /* numbers and literals (--accent) */
+  --hl-comment: #93a1a1;   /* comments (--muted) */
+  --hl-title: #268bd2;     /* function and section names (--fg) */
+  --hl-type: #b58900;      /* types, classes, built-ins (--accent) */
+  --hl-variable: #cb4b16;  /* variables, attributes, parameters (--fg) */
+  --hl-meta: #6c71c4;      /* preprocessor and meta information (--muted) */
+}
+```
+
 Any other rules can follow, because the theme is loaded after sld's own styles. Each slide is a `1280×720` `section.slide`, and slides that contain only headings also have the `lead` class:
 
 ```css
@@ -178,12 +193,27 @@ The built-in themes in [`assets/themes/`](assets/themes/) are written the same w
 
 - Headings (`#` to `######`) and paragraphs (line breaks are kept as line breaks)
 - Lists (`-` / `+` / `*` / `1.` / `1)`, nested by indentation)
-- Fenced code (```` ``` ```` / `~~~`; the language name becomes a `language-xxx` class)
+- Fenced code (```` ``` ```` / `~~~`), highlighted when a language is given (see [Code highlighting](#code-highlighting))
 - Blockquotes and GFM tables (alignment with `:--` / `:-:` / `--:`)
 - Inline: `code`, `**strong**`, `*em*`, `~~del~~`, links, and images
 - `<!-- -->` comments are not rendered
 
 Relative paths, such as image paths, are resolved against the directory of the Markdown file.
+
+### Code highlighting
+
+Code blocks with a language name are highlighted with [highlight.js](https://highlightjs.org/), both in the browser and in PDFs:
+
+````markdown
+```ruby
+puts "Hello"
+```
+````
+
+- Common languages are supported, such as `ruby`, `javascript`, `typescript`, `python`, `go`, `rust`, `java`, `c`, `cpp`, `bash`, `shell`, `sql`, `json`, `yaml`, `html` / `xml`, `css`, `diff`, and `markdown`
+- Code blocks without a language, or with an unsupported one, are shown as plain text
+- highlight.js is bundled with sld, so no network access is needed. It is embedded only in decks that have code blocks with a language
+- Colors come from the theme (see the `--hl-*` variables in [Using your own CSS](#using-your-own-css))
 
 ## Building a binary with Spinel
 
@@ -218,6 +248,8 @@ Styles and scripts live in `assets/`.
 | `assets/print.css` | PDF export |
 | `assets/present.js` | Keyboard controls, step-by-step items, page tracking |
 | `assets/live_reload.js` | Live reload for `sld serve` |
+| `assets/highlight_init.js` | Runs highlight.js on code blocks with a language |
+| `assets/vendor/highlight.min.js` | highlight.js 11.11.1 (common languages build from cdnjs) |
 
 To bundle them into the Spinel binary, they are embedded as string constants in `lib/sld/embedded_assets.rb`. That file is generated, so it is not tracked by git.
 
@@ -225,3 +257,7 @@ To bundle them into the Spinel binary, they are embedded as string constants in 
 - When running `ruby bin/sld` directly, run `ruby script/embed_assets.rb` after editing `assets/`
 
 To add a built-in theme, put `assets/themes/<name>.css` and regenerate. Theme names may contain lowercase letters, digits, and hyphens.
+
+## Third-party licenses
+
+sld bundles [highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1, which is licensed under the BSD 3-Clause License. Its license is in [`assets/vendor/highlight.js.LICENSE`](assets/vendor/highlight.js.LICENSE). The sld binary and the HTML files generated from decks with code blocks include highlight.js, so keep this notice when you redistribute them.

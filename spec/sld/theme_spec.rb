@@ -24,6 +24,13 @@ RSpec.describe Sld::Theme do
       expect(Sld::Assets::BUILTIN_THEMES.keys).to include("default", "dark", "github", "github-dark")
     end
 
+    it "defines every highlight color in each built-in theme" do
+      variables = %w[keyword string number comment title type variable meta].map { |name| "--hl-#{name}:" }
+      Sld::Assets::BUILTIN_THEMES.each do |name, css|
+        expect(variables.reject { |v| css.include?(v) }).to eq([]), "#{name} is missing highlight colors"
+      end
+    end
+
     it "uses the github and github-dark themes" do
       expect(described_class.resolve(deck(theme: "github"), {}).name).to eq("github")
       expect(described_class.resolve(deck, { "SLD_THEME" => "github-dark" }).name).to eq("github-dark")

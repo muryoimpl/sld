@@ -1,11 +1,15 @@
 # frozen_string_literal: true
 
 require "tmpdir"
+require "fileutils"
 require_relative "../script/embed_assets"
 
 RSpec.describe EmbedAssets do
   def make_assets(dir, themes: { "default" => ":root {}\n" })
-    EmbedAssets::FILES.each_value { |name| File.write(File.join(dir, name), "/* #{name} */\n") }
+    EmbedAssets::FILES.each_value do |name|
+      FileUtils.mkdir_p(File.dirname(File.join(dir, name)))
+      File.write(File.join(dir, name), "/* #{name} */\n")
+    end
     Dir.mkdir(File.join(dir, "themes"))
     themes.each { |name, css| File.write(File.join(dir, "themes", "#{name}.css"), css) }
   end
@@ -28,6 +32,8 @@ RSpec.describe EmbedAssets do
         assets = load_generated(described_class.generate(dir))
         expect(assets::PRESENT_JS).to eq(%(var s = "\#{x}" + '\\n';\n))
         expect(assets::BASE_CSS).to eq("/* base.css */\n")
+        expect(assets::HIGHLIGHT_JS).to eq("/* vendor/highlight.min.js */\n")
+        expect(assets::HIGHLIGHT_INIT_JS).to eq("/* highlight_init.js */\n")
       end
     end
 

@@ -115,6 +115,34 @@ RSpec.describe Sld::Renderer do
     end
   end
 
+  describe "syntax highlighting" do
+    let(:code) { "```ruby\nputs 1\n```\n" }
+
+    it "embeds highlight.js when a code block has a language" do
+      html = render(code)
+      expect(html).to include("Highlight.js v11").and include(Sld::Assets::HIGHLIGHT_INIT_JS)
+    end
+
+    it "runs highlight.js after the slides" do
+      html = render(code)
+      expect(html.index("Highlight.js v11")).to be > html.index("<section")
+    end
+
+    it "does not embed highlight.js without language code blocks" do
+      expect(render("```\nplain\n```\n")).not_to include("Highlight.js")
+      expect(render("# A\n")).not_to include("Highlight.js")
+    end
+
+    it "embeds highlight.js in print mode too" do
+      expect(render(code, mode: :print)).to include("Highlight.js v11")
+    end
+
+    it "escapes closing script tags inside embedded scripts" do
+      stub_const("Sld::Assets::HIGHLIGHT_JS", %(var s = "</script>";\n))
+      expect(render(code)).to include(%(var s = "<\\/script>";))
+    end
+  end
+
   describe "print mode" do
     subject(:html) { render(markdown, mode: :print, base_href: "file:///tmp/deck/") }
 
