@@ -52,6 +52,24 @@ RSpec.describe Sld::Markdown do
       expect(render("- a\n  b\n")).to eq("<ul>\n<li>a<br>\nb</li>\n</ul>\n")
     end
 
+    it "starts a new list when the marker changes across a blank line" do
+      expect(render("- a\n\n* b\n\n1. c\n\n1) d\n")).to eq(
+        "<ul>\n<li>a</li>\n</ul>\n" \
+        "<ul>\n<li class=\"fragment\">b</li>\n</ul>\n" \
+        "<ol>\n<li>c</li>\n</ol>\n" \
+        "<ol>\n<li class=\"fragment\">d</li>\n</ol>\n"
+      )
+    end
+
+    it "starts a new list when adjacent items use different markers" do
+      expect(render("- a\n1. b\n")).to eq("<ul>\n<li>a</li>\n</ul>\n<ol>\n<li>b</li>\n</ol>\n")
+    end
+
+    it "keeps nested lists with a different marker inside the item" do
+      expect(render("- a\n  1. b\n- c\n"))
+        .to eq("<ul>\n<li>a\n<ol>\n<li>b</li>\n</ol>\n</li>\n<li>c</li>\n</ul>\n")
+    end
+
     it "ends a paragraph when a list starts" do
       expect(render("p\n- a\n")).to eq("<p>p</p>\n<ul>\n<li>a</li>\n</ul>\n")
     end

@@ -145,7 +145,13 @@ module Sld
 
     def list
       items = collect_list_items
-      build_list(items, 0)[0]
+      html = +""
+      i = 0
+      while i < items.length
+        part, i = build_list(items, i)
+        html << part
+      end
+      html
     end
 
     def collect_list_items
@@ -173,22 +179,39 @@ module Sld
     end
 
     def build_list(items, start)
-      indent = items[start].indent
-      tag = ordered?(items[start].marker) ? "ol" : "ul"
+      first = items[start]
+      tag = ordered?(first.marker) ? "ol" : "ul"
       html = "<#{tag}>\n"
       i = start
-      while i < items.length && items[i].indent >= indent
-        item = items[i]
-        html << list_item_open(item.marker) << item.lines.map { |l| Inline.render(l) }.join("<br>\n")
-        i += 1
-        if i < items.length && items[i].indent > indent
-          nested, i = build_list(items, i)
-          html << "\n" << nested
-        end
-        html << "</li>\n"
+      while same_list?(items[i], first)
+        item_html, i = build_list_item(items, i)
+        html << item_html
       end
       html << "</#{tag}>\n"
       [html, i]
+    end
+
+    def same_list?(item, first)
+      return false if item.nil? || item.indent < first.indent
+
+      item.indent > first.indent || marker_kind(item.marker) == marker_kind(first.marker)
+    end
+
+    def build_list_item(items, index)
+      item = items[index]
+      html = list_item_open(item.marker) + item.lines.map { |l| Inline.render(l) }.join("<br>\n")
+      i = index + 1
+      if i < items.length && items[i].indent > item.indent
+        nested, i = build_list(items, i)
+        html << "\n" << nested
+      end
+      ["#{html}</li>\n", i]
+    end
+
+    # CommonMark starts a new list when the bullet character or the
+    # ordered delimiter changes, which is what separates step-by-step lists.
+    def marker_kind(marker)
+      marker[-1]
     end
 
     def ordered?(marker)
