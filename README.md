@@ -30,7 +30,7 @@ To run it with CRuby, first generate the file that embeds the CSS and JS with `r
 
 `sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), all step-by-step items are shown, and page numbers are always added regardless of `paginate`. Speaker notes are not included.
 
-`sld pdf` also warns about slides whose content does not fit in the 16:9 frame (see [Overflow detection](#overflow-detection)):
+`sld pdf` shrinks slides that do not fit and warns about those that still overflow (see [Fitting and overflow detection](#fitting-and-overflow-detection)):
 
 ```
 sld: warning: slide 4 overflows the 16:9 frame
@@ -64,13 +64,18 @@ Press `o` to show all slides as thumbnails. The current slide has a gray border 
 - Press Esc or `o` to close it
 - It also works in the presenter view, and moving there also moves the audience window
 
-### Overflow detection
+### Fitting and overflow detection
 
-sld checks whether the content of each slide fits in the 1280×720 frame, with all step-by-step items shown.
+sld checks whether the content of each slide fits inside the slide's padding, with all step-by-step items shown.
 
+- A slide that does not fit is shrunk until it fits: every font size scales together, down to 60% of the theme's size. Images with an explicit size do not shrink
+- A slide that still does not fit at 60% counts as overflowing
 - In `sld serve`, the presenter view, and the slide overview, slides that overflow get a red border and an "Overflow" label
 - An HTML file from `sld build` does not show the label when you present it
 - `sld pdf` prints a warning for each slide that overflows
+- `fit: false` in the frontmatter turns shrinking off, so every slide that does not fit is reported as overflowing
+
+If you write a custom theme, give font sizes inside `.slide` in `em` so they shrink with the slide.
 
 ### Presenter view
 
@@ -164,6 +169,7 @@ Once all items on a slide are shown, the next key press moves to the next slide.
 | `paginate` | `true` shows page numbers at the bottom right in the browser (PDFs always have them) | `false` |
 | `header` | Text at the top left of every slide (inline Markdown such as `**bold**`, links and images works) | none |
 | `footer` | Text at the bottom left of every slide (inline Markdown works) | none |
+| `fit` | `false` stops shrinking slides that do not fit (see [Fitting and overflow detection](#fitting-and-overflow-detection)) | `true` |
 | `lang` | `<html lang>` (overridden by `SLD_LANG`) | `ja` |
 
 ### Theme and lang from environment variables

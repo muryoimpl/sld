@@ -59,6 +59,10 @@ RSpec.describe Sld::Renderer do
       expect(html).not_to include("sld-footer\">")
     end
 
+    it "disables auto-fit with fit: false" do
+      expect(render("---\nfit: false\n---\n# A\n")).to include(%(<body class="sld-present theme-default sld-no-fit">))
+    end
+
     it "includes live reload when requested" do
       expect(render(markdown, live_reload: true)).to include("__mtime")
     end

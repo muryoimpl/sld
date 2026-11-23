@@ -34,6 +34,7 @@ After changing Ruby code that the binary uses, build with `script/build` and run
 
 - CSS/JS are edited in `assets/` (themes in `assets/themes/<name>.css`, highlight.js in `assets/vendor/`).
 - `script/embed_assets.rb` compiles them into `lib/sld/embedded_assets.rb` as heredoc constants. That file is generated and gitignored; spec_helper and `script/build` regenerate it. Never edit it directly.
+- `bin/sld` reads the generated file, so after editing `assets/` run `ruby script/embed_assets.rb` (or rspec) and restart `sld serve` before checking in the browser.
 - New asset files must be added to `EmbedAssets::FILES`. Theme files are picked up by glob; their names must match `[a-z0-9]+(-[a-z0-9]+)*`.
 - Browser JS is plain ES5 IIFEs that talk through `window.sld` (defined in `present.js`). The slide frame is fixed at 1280×720 and scaled.
 
@@ -42,6 +43,7 @@ After changing Ruby code that the binary uses, build with `script/build` and run
 - Environment variables win over frontmatter: `SLD_THEME` → frontmatter `theme` → `default`, and `SLD_LANG` → frontmatter `lang` → `ja`. Specs clear these vars in an `around` hook; pass `env: {}` to `Renderer` / `Theme` in specs.
 - HTML comments become speaker notes; they are rendered only in present mode, never in the PDF.
 - Print mode always shows page numbers.
+- Font sizes inside `.slide` are in `em`: `overflow.js` shrinks a slide that does not fit by lowering only the slide's own font-size (down to 60%; `fit: false` disables it).
 - Lists with `*` or `1)` markers reveal step by step; `-`, `+` and `1.` do not.
 
 ## Releases

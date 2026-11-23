@@ -11,10 +11,10 @@ html, body { margin: 0; padding: 0; }
 }
 .slide.lead { justify-content: center; align-items: center; text-align: center; }
 .slide h1, .slide h2, .slide h3, .slide h4, .slide h5, .slide h6 { margin: 0 0 0.5em; line-height: 1.25; }
-.slide h1 { font-size: 60px; color: var(--accent); }
-.slide h2 { font-size: 48px; border-bottom: 3px solid var(--accent); padding-bottom: 0.15em; }
-.slide h3 { font-size: 40px; }
-.slide h4, .slide h5, .slide h6 { font-size: 34px; }
+.slide h1 { font-size: 1.875em; color: var(--accent); }
+.slide h2 { font-size: 1.5em; border-bottom: 3px solid var(--accent); padding-bottom: 0.15em; }
+.slide h3 { font-size: 1.25em; }
+.slide h4, .slide h5, .slide h6 { font-size: 1.0625em; }
 .slide.lead h2 { border-bottom: none; color: var(--muted); }
 .slide p { margin: 0 0 0.6em; }
 .slide ul, .slide ol { margin: 0 0 0.6em; padding-left: 1.3em; }
@@ -27,7 +27,7 @@ html, body { margin: 0; padding: 0; }
 }
 .slide pre {
   background: var(--code-bg); border-radius: 10px; padding: 0.6em 0.8em; margin: 0 0 0.6em;
-  font-size: 24px; line-height: 1.45; overflow: hidden; white-space: pre-wrap; word-break: break-all;
+  font-size: 0.75em; line-height: 1.45; overflow: hidden; white-space: pre-wrap; word-break: break-all;
 }
 .slide pre code { background: none; padding: 0; font-size: 1em; }
 .slide blockquote {

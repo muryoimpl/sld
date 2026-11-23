@@ -65,6 +65,7 @@ module Sld
       classes = ["sld-#{@mode}"]
       classes << "sld-dev" if @live_reload && !print?
       classes << "theme-#{@theme.name}"
+      classes << "sld-no-fit" if @deck.meta["fit"] == false
       classes.join(" ")
     end
 
