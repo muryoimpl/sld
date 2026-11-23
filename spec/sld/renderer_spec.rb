@@ -53,6 +53,13 @@ RSpec.describe Sld::Renderer do
       expect(html.scan(%(<footer class="sld-footer">@me</footer>)).length).to eq(2)
     end
 
+    it "hides the header, footer and page number on a slide with only a background image" do
+      html = render("---\nheader: H\nfooter: F\npaginate: true\n---\n![bg](a.png)\n---\n![bg](b.png)\n\n# Text\n")
+      full, text = html.split('<section class="slide').drop(1)
+      expect(full).not_to include("sld-header", "sld-footer", "page-number")
+      expect(text).to include("sld-header", "sld-footer", "page-number")
+    end
+
     it "omits the header and footer when they are not set" do
       html = render("# A\n")
       expect(html).not_to include("sld-header\">")

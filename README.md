@@ -304,6 +304,7 @@ Options are written in the alt text of an image, separated by spaces, in the sam
 - Background images are taken from lines that contain only `bg` images. A `bg` image written next to text is shown as a regular image
 - Several background images on a slide are placed side by side
 - Background images are also kept in PDFs
+- A slide with only background images and no text is a full-screen image page: the [header, footer](#frontmatter) and page number are not shown on it, in the browser or in PDFs. Speaker notes do not count as text
 
 ### Code highlighting
 

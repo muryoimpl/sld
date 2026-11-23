@@ -71,4 +71,10 @@ puts Sld::Renderer.new(deck).render
 
 ---
 
+![bg contain](images/ruby.svg)
+
+<!-- 画像だけのページでは、ヘッダー・フッター・ページ番号を隠します。 -->
+
+---
+
 # ありがとうございました

@@ -86,8 +86,8 @@ module Sld
       markdown = Markdown.new(source)
       body = markdown.render
       html = section_open(body, markdown.backgrounds, number)
-      html << background_layer(markdown.backgrounds) << body << chrome_html
-      html << %(<footer class="page-number">#{number} / #{total}</footer>\n) if paginate?
+      html << background_layer(markdown.backgrounds) << body
+      html << chrome_html(number, total) unless full_image?(body, markdown.backgrounds)
       html << notes_html(markdown.notes)
       html << "</section>\n"
     end
@@ -115,12 +115,17 @@ module Sld
       %(<div class="sld-bg">#{backgrounds.map(&:background_html).join}</div>\n)
     end
 
-    def chrome_html
+    def full_image?(body, backgrounds)
+      !backgrounds.empty? && body.strip.empty?
+    end
+
+    def chrome_html(number, total)
       html = +""
       %w[header footer].each do |key|
         text = meta_string(key, "")
         html << %(<#{key} class="sld-#{key}">#{Inline.render(text)}</#{key}>\n) unless text.empty?
       end
+      html << %(<footer class="page-number">#{number} / #{total}</footer>\n) if paginate?
       html
     end
 
