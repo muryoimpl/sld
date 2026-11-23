@@ -59,6 +59,33 @@ paginate: true
 - After that, a line containing only `---` separates slides (except inside code blocks)
 - Slides that contain only headings are centered
 
+### Step-by-step lists
+
+Not every list is revealed one item at a time. The list marker decides how each list appears.
+
+| Marker | Behavior |
+|:--|:--|
+| `-` / `+` | All items are shown when the slide opens |
+| `*` | Items appear one at a time as you press → / ↓ |
+| `1.` | All items are shown when the slide opens |
+| `1)` | Items appear one at a time as you press → / ↓ |
+
+```markdown
+- These items are
+- all shown at once
+
+* These items appear
+* one at a time
+
+1. Numbered, shown at once
+2. like a regular list
+
+1) Numbered, appearing
+2) one at a time
+```
+
+Once all items on a slide are shown, the next key press moves to the next slide. Going back hides the items one at a time in reverse order. Step-by-step items are always shown in exported PDFs.
+
 ### Frontmatter
 
 | Key | Value | Default |
