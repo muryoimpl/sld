@@ -30,8 +30,28 @@ RSpec.describe EmbedAssets do
     end
   end
 
-  it "keeps lib/sld/embedded_assets.rb in sync with assets/" do
-    expect(File.read(EmbedAssets::OUTPUT)).to eq(described_class.generate(EmbedAssets::ASSETS_DIR)),
-                                              "run `ruby script/embed_assets.rb` after editing assets/"
+  describe ".write" do
+    def with_assets
+      Dir.mktmpdir do |dir|
+        EmbedAssets::FILES.each_value { |name| File.write(File.join(dir, name), "/* #{name} */\n") }
+        yield dir, File.join(dir, "embedded.rb")
+      end
+    end
+
+    it "writes the generated source" do
+      with_assets do |dir, output|
+        described_class.write(dir, output)
+        expect(File.read(output)).to eq(described_class.generate(dir))
+      end
+    end
+
+    it "does not rewrite an up-to-date file" do
+      with_assets do |dir, output|
+        described_class.write(dir, output)
+        File.utime(Time.at(0), Time.at(0), output)
+        described_class.write(dir, output)
+        expect(File.mtime(output)).to eq(Time.at(0))
+      end
+    end
   end
 end

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../script/embed_assets"
+EmbedAssets.write
 require_relative "../lib/sld"
 
 RSpec.configure do |config|

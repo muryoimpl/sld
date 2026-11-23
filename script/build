@@ -1,0 +1,7 @@
+#!/bin/sh
+# Generate lib/sld/embedded_assets.rb from assets/ and compile bin/sld with Spinel.
+# Usage: script/build [output]   (SPINEL=/path/to/spinel to override)
+set -eu
+cd "$(dirname "$0")/.."
+ruby script/embed_assets.rb
+"${SPINEL:-spinel}" bin/sld -o "${1:-sld}"

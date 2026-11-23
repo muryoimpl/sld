@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # Spinel has no way to bundle data files into the binary, so assets/ is
-# compiled into Ruby string constants. Run this after editing assets/.
+# compiled into Ruby string constants. The output is not tracked by git;
+# spec_helper and script/build regenerate it.
 module EmbedAssets
   ROOT = File.expand_path("..", __dir__)
   ASSETS_DIR = File.join(ROOT, "assets")
@@ -26,6 +27,13 @@ module EmbedAssets
     out << "  end\nend\n"
   end
 
+  def self.write(dir = ASSETS_DIR, output = OUTPUT)
+    source = generate(dir)
+    return if File.exist?(output) && File.read(output) == source
+
+    File.write(output, source)
+  end
+
   def self.read(dir, name)
     body = File.read(File.join(dir, name))
     body += "\n" unless body.end_with?("\n")
@@ -36,6 +44,6 @@ module EmbedAssets
 end
 
 if $PROGRAM_NAME == __FILE__
-  File.write(EmbedAssets::OUTPUT, EmbedAssets.generate(EmbedAssets::ASSETS_DIR))
-  puts "Wrote #{EmbedAssets::OUTPUT}"
+  EmbedAssets.write
+  puts "Generated #{EmbedAssets::OUTPUT}"
 end

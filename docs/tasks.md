@@ -53,3 +53,9 @@
 - [x] CSS / JS を `assets/` の単独ファイルに切り出す
 - [x] `script/embed_assets.rb` で `lib/sld/embedded_assets.rb` を生成し、同期を spec で検査する
 - [x] 出力 HTML が変わらないこと、Spinel でバイナリ化できることを確認
+
+## 9. 生成ファイルを git 管理から外す
+
+- [x] `lib/sld/embedded_assets.rb` を `.gitignore` に追加し、git の管理から外す
+- [x] `EmbedAssets.write`（内容が変わったときだけ書き込む）を追加し、spec_helper から呼んで rspec 実行時に自動生成する
+- [x] `script/build` で生成と Spinel のコンパイルをまとめる

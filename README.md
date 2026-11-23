@@ -10,7 +10,7 @@ sld serve deck.md [-p 4567]        # http://localhost:4567/ で表示。保存�
 sld pdf   deck.md [-o deck.pdf]    # headless Chrome で 16:9 の PDF を出力
 ```
 
-CRuby で実行する場合は `ruby bin/sld build examples/sample.md` のように実行します。
+CRuby で実行する場合は、先に `ruby script/embed_assets.rb` で CSS / JS を埋め込んだファイルを生成してから `ruby bin/sld build examples/sample.md` のように実行します。
 
 ### PDF 出力
 
@@ -84,9 +84,11 @@ paginate: true
 ```sh
 git clone https://github.com/matz/spinel
 cd spinel && make deps && make && cd -
-spinel/bin/spinel bin/sld -o sld
+SPINEL=spinel/bin/spinel script/build      # ./sld を出力（script/build PATH で出力先を指定）
 ./sld build examples/sample.md
 ```
+
+`script/build` は `assets/` から `lib/sld/embedded_assets.rb` を生成してから Spinel でコンパイルします。`spinel` が PATH にあれば `SPINEL` は不要です。
 
 生成されたバイナリの実行時依存は libc と libm だけです。Spinel でコンパイルできるよう、gem・`IO.popen`・`eval` や動的なメタプログラミングは使っていません。
 
@@ -110,10 +112,7 @@ bundle exec rubocop lib/ spec/ bin/ script/
 | `assets/present.js` | キー操作、段階表示、ページ保持 |
 | `assets/live_reload.js` | `sld serve` の自動リロード |
 
-Spinel のバイナリに同梱するため、これらは `lib/sld/embedded_assets.rb` に文字列定数として埋め込んでいます。`assets/` を編集したら次を実行してください。
+Spinel のバイナリに同梱するため、これらは `lib/sld/embedded_assets.rb` に文字列定数として埋め込みます。このファイルは生成物なので git では管理していません。
 
-```sh
-ruby script/embed_assets.rb
-```
-
-生成ファイルが `assets/` と食い違っていると `bundle exec rspec` が失敗します。
+- `bundle exec rspec` と `script/build` は実行のたびに自動で生成し直す
+- `ruby bin/sld` を直接実行する場合は、`assets/` を編集した後に `ruby script/embed_assets.rb` を実行する
