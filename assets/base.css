@@ -39,7 +39,13 @@ html, body { margin: 0; padding: 0; }
 .slide th { background: var(--code-bg); }
 .slide img { max-width: 100%; max-height: 520px; object-fit: contain; }
 .slide del { color: var(--muted); }
-.page-number { position: absolute; right: 36px; bottom: 20px; font-size: 20px; color: var(--muted); }
+.page-number, .sld-header, .sld-footer {
+  position: absolute; font-size: 20px; line-height: 1.5; color: var(--muted);
+}
+.page-number { right: 36px; bottom: 20px; }
+.sld-header { left: 36px; top: 16px; }
+.sld-footer { left: 36px; bottom: 20px; max-width: calc(100% - 200px); }
+.sld-header img, .sld-footer img { max-height: 1.5em; vertical-align: middle; }
 .hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-deletion { color: var(--hl-keyword, var(--accent)); }
 .hljs-string, .hljs-regexp, .hljs-addition, .hljs-char.escape_, .hljs-template-tag { color: var(--hl-string, var(--fg)); }
 .hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet, .hljs-link { color: var(--hl-number, var(--accent)); }

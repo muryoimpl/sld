@@ -8,7 +8,7 @@
   // scale, so they can be compared with the 1280x720 frame directly.
   function exceeds(slide) {
     return Array.prototype.slice.call(slide.children).some(function (child) {
-      if (child.matches(".sld-bg, .page-number, .notes")) return false;
+      if (child.matches(".sld-bg, .page-number, .sld-header, .sld-footer, .notes")) return false;
       return child.offsetTop < 0 || child.offsetTop + child.offsetHeight > HEIGHT ||
         child.offsetLeft + child.offsetWidth > WIDTH;
     });

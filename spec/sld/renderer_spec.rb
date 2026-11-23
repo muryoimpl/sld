@@ -47,6 +47,18 @@ RSpec.describe Sld::Renderer do
       expect(render("# A\n")).not_to include("page-number\">")
     end
 
+    it "renders the header and footer from frontmatter on every slide" do
+      html = render("---\nheader: \"**Talk** <x>\"\nfooter: \"@me\"\n---\n# A\n---\n# B\n")
+      expect(html.scan(%(<header class="sld-header"><strong>Talk</strong> &lt;x&gt;</header>)).length).to eq(2)
+      expect(html.scan(%(<footer class="sld-footer">@me</footer>)).length).to eq(2)
+    end
+
+    it "omits the header and footer when they are not set" do
+      html = render("# A\n")
+      expect(html).not_to include("sld-header\">")
+      expect(html).not_to include("sld-footer\">")
+    end
+
     it "includes live reload when requested" do
       expect(render(markdown, live_reload: true)).to include("__mtime")
     end

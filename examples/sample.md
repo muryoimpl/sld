@@ -2,6 +2,7 @@
 title: sld で発表する
 theme: default
 paginate: true
+footer: "sld sample deck"
 ---
 
 # sld で発表する

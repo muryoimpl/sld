@@ -143,3 +143,11 @@
 - [x] README にインストール方法とリリース手順を記載する
 - [x] GitHub Actions 上で CI が通ることを確認（smoke test と Spinel のキャッシュ保存を含む）
 - [x] action をコミットハッシュで指定し、Dependabot（github-actions、週次、composite action を含む）を設定する
+
+## 21. ヘッダー・フッター
+
+- [x] Renderer: frontmatter の `header` / `footer` を全スライドに出力する（インラインの Markdown を使える）
+- [x] CSS: ヘッダーを左上、フッターを左下に表示する（ページ番号は右下のまま）
+- [x] JS: はみ出しの判定からヘッダー・フッターを除く
+- [x] README とサンプルに記載し、ブラウザと PDF で確認
+

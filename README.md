@@ -162,6 +162,8 @@ Once all items on a slide are shown, the next key press moves to the next slide.
 | `title` | The HTML `<title>` | `sld` |
 | `theme` | A built-in theme name or a path to a CSS file (see [Themes](#themes); overridden by `SLD_THEME`) | `default` |
 | `paginate` | `true` shows page numbers at the bottom right in the browser (PDFs always have them) | `false` |
+| `header` | Text at the top left of every slide (inline Markdown such as `**bold**`, links and images works) | none |
+| `footer` | Text at the bottom left of every slide (inline Markdown works) | none |
 | `lang` | `<html lang>` (overridden by `SLD_LANG`) | `ja` |
 
 ### Theme and lang from environment variables
