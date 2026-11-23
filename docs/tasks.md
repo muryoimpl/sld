@@ -73,3 +73,10 @@
 
 - [x] 記号の違うリストが 1 つにまとめられる不具合を修正（記号が変わったら別のリストにする）
 - [x] 段階表示になるリスト記号の使い分けを README に追記
+
+## 13. theme の既定値の変更
+
+- [x] `SLD_THEME` で theme の既定値を変更できるようにする（frontmatter の `theme` を優先、未知のテーマ名は無視）
+- [x] Renderer の既定値の引数を `env:` にまとめ、spec を環境変数に左右されないようにする
+- [x] README に変更例を記載し、usage に `SLD_THEME` を追加
+- [x] `SLD_THEME` を frontmatter の `theme` より優先するよう変更（`SLD_LANG` は従来どおり frontmatter 優先）

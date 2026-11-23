@@ -4,10 +4,15 @@ module Sld
   class Error < StandardError; end
 
   DEFAULT_LANG = "ja"
+  DEFAULT_THEME = "default"
 
   def self.default_lang(env = ENV)
-    lang = env["SLD_LANG"]
-    lang.nil? || lang.empty? ? DEFAULT_LANG : lang
+    env_or(env, "SLD_LANG", DEFAULT_LANG)
+  end
+
+  def self.env_or(env, key, fallback)
+    value = env[key]
+    value.nil? || value.empty? ? fallback : value
   end
 end
 

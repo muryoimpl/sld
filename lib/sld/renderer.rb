@@ -4,9 +4,10 @@ module Sld
   class Renderer
     LEAD_PATTERN = %r{\A(\s*<h[1-6]>.*?</h[1-6]>\s*)+\z}m
 
-    def initialize(deck, mode: :present, live_reload: false, base_href: nil, default_lang: Sld.default_lang)
+    def initialize(deck, mode: :present, live_reload: false, base_href: nil, env: ENV)
       @deck = deck
-      @default_lang = default_lang
+      @default_lang = Sld.default_lang(env)
+      @env_theme = env["SLD_THEME"].to_s
       @mode = mode
       @live_reload = live_reload
       @base_href = base_href
@@ -41,8 +42,10 @@ module Sld
     end
 
     def theme
-      name = meta_string("theme", "default")
-      Assets::THEMES.include?(name) ? name : "default"
+      [@env_theme, @deck.meta["theme"].to_s].each do |name|
+        return name if Assets::THEMES.include?(name)
+      end
+      DEFAULT_THEME
     end
 
     def paginate?

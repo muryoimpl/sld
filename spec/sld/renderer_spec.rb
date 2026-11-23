@@ -1,10 +1,14 @@
 # frozen_string_literal: true
 
 RSpec.describe Sld::Renderer do
-  let(:deck) { Sld::Deck.parse("---\ntitle: <Talk>\npaginate: true\n---\n# Hello\n---\n## Agenda\n\n* one\n") }
+  def render(markdown, env: {}, **)
+    described_class.new(Sld::Deck.parse(markdown), env: env, **).render
+  end
+
+  let(:markdown) { "---\ntitle: <Talk>\npaginate: true\n---\n# Hello\n---\n## Agenda\n\n* one\n" }
 
   describe "present mode" do
-    subject(:html) { described_class.new(deck).render }
+    subject(:html) { render(markdown) }
 
     it "renders a complete HTML document with an escaped title" do
       expect(html).to start_with("<!DOCTYPE html>")
@@ -38,42 +42,58 @@ RSpec.describe Sld::Renderer do
 
   describe "options" do
     it "omits page numbers without paginate" do
-      html = described_class.new(Sld::Deck.parse("# A\n")).render
-      expect(html).not_to include("page-number\">")
-    end
-
-    it "uses the dark theme from frontmatter" do
-      html = described_class.new(Sld::Deck.parse("---\ntheme: dark\n---\n# A\n")).render
-      expect(html).to include(%(class="sld-present theme-dark"))
-    end
-
-    it "falls back to the default theme for unknown names" do
-      html = described_class.new(Sld::Deck.parse("---\ntheme: <x>\n---\n# A\n")).render
-      expect(html).to include(%(class="sld-present theme-default"))
-    end
-
-    it "uses ja as the default lang" do
-      html = described_class.new(Sld::Deck.parse("# A\n"), default_lang: "ja").render
-      expect(html).to include(%(<html lang="ja">))
-    end
-
-    it "uses the given default lang" do
-      html = described_class.new(Sld::Deck.parse("# A\n"), default_lang: "en").render
-      expect(html).to include(%(<html lang="en">))
-    end
-
-    it "prefers lang in frontmatter over the default lang" do
-      html = described_class.new(Sld::Deck.parse("---\nlang: fr\n---\n# A\n"), default_lang: "en").render
-      expect(html).to include(%(<html lang="fr">))
+      expect(render("# A\n")).not_to include("page-number\">")
     end
 
     it "includes live reload when requested" do
-      expect(described_class.new(deck, live_reload: true).render).to include("__mtime")
+      expect(render(markdown, live_reload: true)).to include("__mtime")
+    end
+  end
+
+  describe "theme" do
+    it "uses the dark theme from frontmatter" do
+      expect(render("---\ntheme: dark\n---\n# A\n")).to include(%(class="sld-present theme-dark"))
+    end
+
+    it "falls back to the default theme for unknown names" do
+      expect(render("---\ntheme: <x>\n---\n# A\n")).to include(%(class="sld-present theme-default"))
+    end
+
+    it "uses SLD_THEME as the default theme" do
+      expect(render("# A\n", env: { "SLD_THEME" => "dark" })).to include(%(class="sld-present theme-dark"))
+    end
+
+    it "prefers SLD_THEME over theme in frontmatter" do
+      html = render("---\ntheme: default\n---\n# A\n", env: { "SLD_THEME" => "dark" })
+      expect(html).to include(%(class="sld-present theme-dark"))
+    end
+
+    it "uses theme in frontmatter when SLD_THEME is unknown" do
+      html = render("---\ntheme: dark\n---\n# A\n", env: { "SLD_THEME" => "nope" })
+      expect(html).to include(%(class="sld-present theme-dark"))
+    end
+
+    it "ignores an unknown SLD_THEME" do
+      expect(render("# A\n", env: { "SLD_THEME" => "nope" })).to include(%(class="sld-present theme-default"))
+    end
+  end
+
+  describe "lang" do
+    it "uses ja by default" do
+      expect(render("# A\n")).to include(%(<html lang="ja">))
+    end
+
+    it "uses SLD_LANG as the default lang" do
+      expect(render("# A\n", env: { "SLD_LANG" => "en" })).to include(%(<html lang="en">))
+    end
+
+    it "prefers lang in frontmatter over SLD_LANG" do
+      expect(render("---\nlang: fr\n---\n# A\n", env: { "SLD_LANG" => "en" })).to include(%(<html lang="fr">))
     end
   end
 
   describe "print mode" do
-    subject(:html) { described_class.new(deck, mode: :print, base_href: "file:///tmp/deck/").render }
+    subject(:html) { render(markdown, mode: :print, base_href: "file:///tmp/deck/") }
 
     it "uses the print body class and page size" do
       expect(html).to include(%(<body class="sld-print theme-default">))
@@ -85,14 +105,14 @@ RSpec.describe Sld::Renderer do
     end
 
     it "includes page numbers even without paginate" do
-      html = described_class.new(Sld::Deck.parse("# A\n---\n# B\n"), mode: :print).render
-      expect(html).to include(%(<footer class="page-number">1 / 2</footer>))
+      expect(render("# A\n---\n# B\n", mode: :print))
+        .to include(%(<footer class="page-number">1 / 2</footer>))
         .and include(%(<footer class="page-number">2 / 2</footer>))
     end
 
     it "includes page numbers even when paginate is false" do
-      html = described_class.new(Sld::Deck.parse("---\npaginate: false\n---\n# A\n"), mode: :print).render
-      expect(html).to include(%(<footer class="page-number">1 / 1</footer>))
+      expect(render("---\npaginate: false\n---\n# A\n", mode: :print))
+        .to include(%(<footer class="page-number">1 / 1</footer>))
     end
 
     it "sets the base href" do
