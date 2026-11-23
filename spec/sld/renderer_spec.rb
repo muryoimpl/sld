@@ -185,6 +185,18 @@ RSpec.describe Sld::Renderer do
     end
   end
 
+  describe "overflow detection" do
+    it "embeds the overflow check in present and print modes" do
+      expect(render("# A\n")).to include(Sld::Assets::OVERFLOW_JS)
+      expect(render("# A\n", mode: :print)).to include(Sld::Assets::OVERFLOW_JS)
+    end
+
+    it "marks the page for showing overflow only with live reload" do
+      expect(render("# A\n", live_reload: true)).to include(%(<body class="sld-present sld-dev theme-default">))
+      expect(render("# A\n")).to include(%(<body class="sld-present theme-default">))
+    end
+  end
+
   describe "syntax highlighting" do
     let(:code) { "```ruby\nputs 1\n```\n" }
 

@@ -86,7 +86,8 @@ module Sld
 
     def pdf
       output = @options[:output] || default_output(".pdf")
-      Pdf.new(@options[:input], output).generate
+      pages = Pdf.new(@options[:input], output).generate
+      pages.each { |page| @err.puts "sld: warning: slide #{page} overflows the 16:9 frame" }
       @out.puts "Wrote #{output}"
       0
     end

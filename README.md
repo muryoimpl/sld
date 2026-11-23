@@ -16,6 +16,12 @@ To run it with CRuby, first generate the file that embeds the CSS and JS with `r
 
 `sld pdf` starts Chrome / Chromium in headless mode to generate the PDF. Each slide becomes one page (1280×720px = 960×540pt, 16:9), all step-by-step items are shown, and page numbers are always added regardless of `paginate`. Speaker notes are not included.
 
+`sld pdf` also warns about slides whose content does not fit in the 16:9 frame (see [Overflow detection](#overflow-detection)):
+
+```
+sld: warning: slide 4 overflows the 16:9 frame
+```
+
 Chrome is looked up in this order:
 
 1. The `SLD_CHROME` environment variable
@@ -43,6 +49,14 @@ Press `o` to show all slides as thumbnails. The current slide has a gray border 
 - Click a thumbnail, or move with the arrow keys and press Enter, to go to that slide
 - Press Esc or `o` to close it
 - It also works in the presenter view, and moving there also moves the audience window
+
+### Overflow detection
+
+sld checks whether the content of each slide fits in the 1280×720 frame, with all step-by-step items shown.
+
+- In `sld serve`, the presenter view, and the slide overview, slides that overflow get a red border and an "Overflow" label
+- An HTML file from `sld build` does not show the label when you present it
+- `sld pdf` prints a warning for each slide that overflows
 
 ### Presenter view
 
@@ -319,6 +333,7 @@ Styles and scripts live in `assets/`.
 | `assets/presenter.css` | Presenter view layout, hiding speaker notes |
 | `assets/presenter.js` | Presenter view and syncing it with the audience window |
 | `assets/overview.css` / `assets/overview.js` | Slide overview and going to a page by number |
+| `assets/overflow.css` / `assets/overflow.js` | Overflow detection and its label |
 | `assets/live_reload.js` | Live reload for `sld serve` |
 | `assets/highlight_init.js` | Runs highlight.js on code blocks with a language |
 | `assets/vendor/highlight.min.js` | highlight.js 11.11.1 (common languages build from cdnjs) |

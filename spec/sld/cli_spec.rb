@@ -70,6 +70,16 @@ RSpec.describe Sld::CLI do
       end
     end
 
+    it "warns about slides that overflow in the PDF" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "deck.md"), "# Hello\n")
+        allow(Sld::Pdf).to receive(:new).and_return(instance_double(Sld::Pdf, generate: [2, 4]))
+        expect(run("pdf", File.join(dir, "deck.md"))).to eq(0)
+        expect(err.string).to include("sld: warning: slide 2 overflows the 16:9 frame")
+          .and include("sld: warning: slide 4 overflows the 16:9 frame")
+      end
+    end
+
     it "builds HTML to the given output" do
       Dir.mktmpdir do |dir|
         File.write(File.join(dir, "deck.md"), "# Hello\n")

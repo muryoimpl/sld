@@ -18,6 +18,8 @@ module EmbedAssets
     "PRESENTER_JS" => "presenter.js",
     "OVERVIEW_CSS" => "overview.css",
     "OVERVIEW_JS" => "overview.js",
+    "OVERFLOW_CSS" => "overflow.css",
+    "OVERFLOW_JS" => "overflow.js",
     "LIVE_RELOAD_JS" => "live_reload.js",
     "HIGHLIGHT_JS" => "vendor/highlight.min.js",
     "HIGHLIGHT_INIT_JS" => "highlight_init.js"

@@ -90,6 +90,7 @@
     tick();
   });
   window.addEventListener("resize", render);
+  window.addEventListener("sld:overflow", render);
   setInterval(tick, 1000);
   // Keep saying hello so the audience window finds this window again after
   // it reloads.

@@ -41,6 +41,26 @@ RSpec.describe Sld::Pdf do
     end
   end
 
+  describe "#dump_command" do
+    it "builds a headless command that prints the rendered DOM" do
+      expect(pdf.dump_command("/bin/chrome", "/tmp/a.html")).to eq(
+        ["/bin/chrome", "--headless=new", "--disable-gpu", "--virtual-time-budget=5000", "--dump-dom",
+         "file:///tmp/a.html"]
+      )
+    end
+  end
+
+  describe ".overflow_pages" do
+    it "reads the overflowing pages from the rendered DOM" do
+      expect(described_class.overflow_pages(%(<html lang="ja" data-sld-overflow="2,5"><head>))).to eq([2, 5])
+    end
+
+    it "returns no pages when nothing overflows or the mark is missing" do
+      expect(described_class.overflow_pages(%(<html data-sld-overflow="">))).to eq([])
+      expect(described_class.overflow_pages("<html>")).to eq([])
+    end
+  end
+
   describe "#print_html" do
     it "renders print mode with the markdown directory as base and its theme" do
       Dir.mktmpdir do |dir|

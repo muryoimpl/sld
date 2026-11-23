@@ -26,7 +26,7 @@ module Sld
         #{base_tag}<style>
         #{Assets::BASE_CSS}#{mode_css}#{@theme.css}</style>
         </head>
-        <body class="sld-#{@mode} theme-#{@theme.name}">
+        <body class="#{body_class}">
         #{slides}#{scripts(slides)}</body>
         </html>
       HTML
@@ -61,8 +61,17 @@ module Sld
       @base_href ? %(<base href="#{Inline.escape(@base_href)}">\n) : ""
     end
 
+    def body_class
+      classes = ["sld-#{@mode}"]
+      classes << "sld-dev" if @live_reload && !print?
+      classes << "theme-#{@theme.name}"
+      classes.join(" ")
+    end
+
     def mode_css
-      print? ? Assets::PRINT_CSS : Assets::PRESENT_CSS + Assets::PRESENTER_CSS + Assets::OVERVIEW_CSS
+      return Assets::PRINT_CSS if print?
+
+      Assets::PRESENT_CSS + Assets::PRESENTER_CSS + Assets::OVERVIEW_CSS + Assets::OVERFLOW_CSS
     end
 
     def slides_html
@@ -116,9 +125,10 @@ module Sld
       if slides.include?('<code class="language-')
         html << script_tag(Assets::HIGHLIGHT_JS) << script_tag(Assets::HIGHLIGHT_INIT_JS)
       end
-      return html if print?
+      return html << script_tag(Assets::OVERFLOW_JS) if print?
 
-      html << script_tag(Assets::PRESENT_JS) << script_tag(Assets::PRESENTER_JS) << script_tag(Assets::OVERVIEW_JS)
+      html << script_tag(Assets::PRESENT_JS) << script_tag(Assets::OVERFLOW_JS)
+      html << script_tag(Assets::PRESENTER_JS) << script_tag(Assets::OVERVIEW_JS)
       html << script_tag(Assets::LIVE_RELOAD_JS) if @live_reload
       html
     end

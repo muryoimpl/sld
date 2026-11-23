@@ -1,0 +1,8 @@
+.sld-measure { position: absolute; left: -100000px; top: 0; visibility: hidden; }
+.sld-dev .slide.sld-overflow, .sld-pane .slide.sld-overflow, .sld-thumb .slide.sld-overflow {
+  outline: 8px solid #e5534b; outline-offset: -8px;
+}
+.sld-dev .slide.sld-overflow::after, .sld-pane .slide.sld-overflow::after, .sld-thumb .slide.sld-overflow::after {
+  content: "Overflow"; position: absolute; top: 16px; right: 16px; z-index: 10; padding: 4px 14px;
+  border-radius: 6px; background: #e5534b; color: #fff; font: 700 24px system-ui, sans-serif;
+}
