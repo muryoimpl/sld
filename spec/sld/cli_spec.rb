@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+require "tmpdir"
+require "stringio"
+
+RSpec.describe Sld::CLI do
+  let(:out) { StringIO.new }
+  let(:err) { StringIO.new }
+
+  def run(*args) = described_class.new(args, out: out, err: err).run
+
+  describe "options parsing" do
+    it "parses command, input and output" do
+      options = described_class.new(%w[build deck.md -o out.html]).options
+      expect(options).to include(command: "build", input: "deck.md", output: "out.html")
+    end
+
+    it "parses the port" do
+      expect(described_class.new(%w[serve deck.md --port 8000]).options[:port]).to eq(8000)
+    end
+
+    it "uses defaults" do
+      expect(described_class.new(%w[serve deck.md]).options).to include(port: 4567, output: nil)
+    end
+  end
+
+  describe "#run" do
+    it "prints usage and fails without arguments" do
+      expect(run).to eq(1)
+      expect(err.string).to include("Usage: sld")
+    end
+
+    it "prints usage for help" do
+      expect(run("help")).to eq(0)
+      expect(out.string).to include("Usage: sld")
+    end
+
+    it "fails for unknown commands" do
+      expect(run("foo", "a.md")).to eq(1)
+      expect(err.string).to include("Unknown command: foo")
+    end
+
+    it "fails when the input file is missing" do
+      expect(run("build", "/nonexistent/deck.md")).to eq(1)
+      expect(err.string).to include("File not found")
+    end
+
+    it "builds HTML next to the markdown by default" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "deck.md"), "# Hello\n")
+        expect(run("build", File.join(dir, "deck.md"))).to eq(0)
+        expect(File.read(File.join(dir, "deck.html"))).to include("<h1>Hello</h1>")
+      end
+    end
+
+    it "builds HTML to the given output" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "deck.md"), "# Hello\n")
+        run("build", File.join(dir, "deck.md"), "-o", File.join(dir, "x.html"))
+        expect(File.exist?(File.join(dir, "x.html"))).to be(true)
+        expect(out.string).to include("x.html")
+      end
+    end
+  end
+end

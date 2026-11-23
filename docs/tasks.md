@@ -1,0 +1,49 @@
+# sld 実装タスク
+
+完了したタスクは `[x]` にする。
+
+## 1. 開発環境
+
+- [x] Gemfile（rspec、rubocop、rubocop-rspec）、.rspec、spec/spec_helper.rb、.rubocop.yml を追加し bundle install
+
+## 2. パーサー
+
+- [x] Frontmatter: 先頭の `---` ブロックを Hash にする（文字列・数値・true/false）
+- [x] Deck: frontmatter を分離し、`---` でスライドに分割する（fenced code 内の `---` は無視）
+- [x] Inline: HTML escape、`code`、strong、em、del、link、image
+- [x] Markdown: 段落、見出し h1–h6
+- [x] Markdown: リスト（`-` / `*` / `1.`）、ネスト、`*` 項目の fragment 化
+- [x] Markdown: fenced code（言語 class 付与）
+- [x] Markdown: blockquote
+- [x] Markdown: GFM table
+- [x] Markdown: HTML コメント除去
+
+## 3. HTML 生成
+
+- [x] Assets: テーマ CSS（default / dark）と操作用 JS
+- [x] Renderer: present モード（16:9 固定キャンバス、scale でフィット、ページ番号）
+- [x] Renderer: print モード（@page 1280x720、fragment 全表示）
+- [x] JS: →/↓ で次、←/↑ で前、fragment の段階表示、URL hash でページ保持、f で fullscreen
+
+## 4. CLI
+
+- [x] CLI: ARGV 解析と usage
+- [x] CLI: `sld build deck.md [-o deck.html]`
+- [x] examples/sample.md を作成し、ブラウザで表示と操作を確認
+
+## 5. Server
+
+- [x] Server: リクエスト処理（`/`、`/__mtime`、静的ファイル、パストラバーサル拒否）
+- [x] Server: TCPServer ループと自動リロード
+- [x] CLI: `sld serve deck.md [-p PORT]`
+
+## 6. PDF
+
+- [x] Pdf: Chrome 検出（SLD_CHROME、PATH、macOS）
+- [x] Pdf: print HTML の一時出力と print-to-pdf 実行
+- [x] CLI: `sld pdf deck.md [-o deck.pdf]`、16:9 のページサイズを確認
+
+## 7. 仕上げ
+
+- [x] Spinel でバイナリ化して build / pdf を確認
+- [x] README.md に使い方と記法を記載

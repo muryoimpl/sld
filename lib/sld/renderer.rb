@@ -1,0 +1,84 @@
+# frozen_string_literal: true
+
+module Sld
+  class Renderer
+    LEAD_PATTERN = %r{\A(\s*<h[1-6]>.*?</h[1-6]>\s*)+\z}m
+
+    def initialize(deck, mode: :present, live_reload: false, base_href: nil)
+      @deck = deck
+      @mode = mode
+      @live_reload = live_reload
+      @base_href = base_href
+    end
+
+    def render
+      <<~HTML
+        <!DOCTYPE html>
+        <html lang="#{Inline.escape(meta_string('lang', 'ja'))}">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>#{Inline.escape(title)}</title>
+        #{base_tag}<style>
+        #{Assets::BASE_CSS}#{mode_css}</style>
+        </head>
+        <body class="sld-#{@mode} theme-#{theme}">
+        #{slides_html}#{scripts}</body>
+        </html>
+      HTML
+    end
+
+    private
+
+    def meta_string(key, default)
+      value = @deck.meta[key]
+      value.nil? ? default : value.to_s
+    end
+
+    def title
+      meta_string("title", "sld")
+    end
+
+    def theme
+      name = meta_string("theme", "default")
+      Assets::THEMES.include?(name) ? name : "default"
+    end
+
+    def paginate?
+      @deck.meta["paginate"] == true
+    end
+
+    def print?
+      @mode == :print
+    end
+
+    def base_tag
+      @base_href ? %(<base href="#{Inline.escape(@base_href)}">\n) : ""
+    end
+
+    def mode_css
+      print? ? Assets::PRINT_CSS : Assets::PRESENT_CSS
+    end
+
+    def slides_html
+      total = @deck.slides.length
+      html = +""
+      @deck.slides.each_with_index do |source, i|
+        body = Markdown.render(source)
+        klass = LEAD_PATTERN.match?(body) ? "slide lead" : "slide"
+        html << %(<section class="#{klass}" data-index="#{i + 1}">\n#{body})
+        html << %(<footer class="page-number">#{i + 1} / #{total}</footer>\n) if paginate?
+        html << "</section>\n"
+      end
+      html
+    end
+
+    def scripts
+      return "" if print?
+
+      html = "<script>\n#{Assets::PRESENT_JS}</script>\n"
+      html << "<script>\n#{Assets::LIVE_RELOAD_JS}</script>\n" if @live_reload
+      html
+    end
+  end
+end

@@ -1,0 +1,112 @@
+# frozen_string_literal: true
+
+module Sld
+  class CLI
+    USAGE = <<~TEXT
+      Usage: sld <command> <deck.md> [options]
+
+      Commands:
+        build   Write a single HTML file
+        serve   Start a local server with live reload
+        pdf     Export a 16:9 PDF with headless Chrome
+        help    Show this message
+
+      Options:
+        -o, --output PATH   Output file (build / pdf)
+        -p, --port PORT     Port for serve (default: 4567)
+
+      Environment:
+        SLD_CHROME          Path to Chrome / Chromium used by pdf
+    TEXT
+
+    COMMANDS = %w[build serve pdf].freeze
+
+    attr_reader :options
+
+    def initialize(argv, out: $stdout, err: $stderr)
+      @out = out
+      @err = err
+      @options = parse(argv)
+    end
+
+    def run
+      command = @options[:command]
+      return usage(@out, 0) if %w[help -h --help].include?(command)
+      return usage(@err, 1) if command.nil? || @options[:input].nil?
+      return fail_with("Unknown command: #{command}") unless COMMANDS.include?(command)
+      return fail_with("File not found: #{@options[:input]}") unless File.file?(@options[:input])
+
+      dispatch(command)
+    rescue Error => e
+      fail_with(e.message)
+    end
+
+    private
+
+    def parse(argv)
+      opts = { command: nil, input: nil, output: nil, port: 4567 }
+      args = argv.dup
+      until args.empty?
+        arg = args.shift
+        case arg
+        when "-o", "--output" then opts[:output] = args.shift
+        when "-p", "--port" then opts[:port] = args.shift.to_i
+        else
+          if opts[:command].nil?
+            opts[:command] = arg
+          elsif opts[:input].nil?
+            opts[:input] = arg
+          end
+        end
+      end
+      opts
+    end
+
+    def dispatch(command)
+      case command
+      when "build" then build
+      when "serve" then serve
+      else pdf
+      end
+    end
+
+    def build
+      output = @options[:output] || default_output(".html")
+      File.write(output, Renderer.new(load_deck).render)
+      @out.puts "Wrote #{output}"
+      0
+    end
+
+    def serve
+      Server.new(@options[:input], @options[:port], out: @out).start
+      0
+    end
+
+    def pdf
+      output = @options[:output] || default_output(".pdf")
+      Pdf.new(@options[:input], output).generate
+      @out.puts "Wrote #{output}"
+      0
+    end
+
+    def load_deck
+      Deck.parse(File.read(@options[:input]))
+    end
+
+    def default_output(ext)
+      input = @options[:input]
+      base = input.end_with?(".md") ? input[0...-3] : input
+      base + ext
+    end
+
+    def usage(io, code)
+      io.puts USAGE
+      code
+    end
+
+    def fail_with(message)
+      @err.puts "sld: #{message}"
+      1
+    end
+  end
+end
