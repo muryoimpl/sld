@@ -15,7 +15,7 @@ module Sld
     def generate
       chrome = find_chrome
       html_path = File.join(@env["TMPDIR"] || "/tmp", "sld-#{Process.pid}.html")
-      File.write(html_path, print_html(File.read(@input)))
+      File.write(html_path, print_html)
       begin
         ok = system(*command(chrome, html_path))
       ensure
@@ -39,9 +39,10 @@ module Sld
        "--print-to-pdf=#{@output}", "file://#{html_path}"]
     end
 
-    def print_html(markdown)
-      base = "file://#{File.expand_path(File.dirname(@input))}/".gsub(" ", "%20")
-      Renderer.new(Deck.parse(markdown), mode: :print, base_href: base).render
+    def print_html
+      deck = Deck.load(@input)
+      base = "file://#{deck.dir}/".gsub(" ", "%20")
+      Renderer.new(deck, mode: :print, base_href: base, env: @env).render
     end
 
     private

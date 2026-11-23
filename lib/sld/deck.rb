@@ -4,14 +4,19 @@ module Sld
   class Deck
     SEPARATOR = "---"
 
-    attr_reader :meta, :slides
+    attr_reader :meta, :slides, :dir
 
-    def initialize(meta, slides)
+    def initialize(meta, slides, dir = nil)
       @meta = meta
       @slides = slides
+      @dir = dir
     end
 
-    def self.parse(text)
+    def self.load(path)
+      parse(File.read(path), dir: File.dirname(File.expand_path(path)))
+    end
+
+    def self.parse(text, dir: nil)
       lines = text.gsub("\r\n", "\n").lines
       meta = {}
       if !lines.empty? && lines[0].strip == SEPARATOR
@@ -21,7 +26,7 @@ module Sld
           lines = lines[(close + 1)..]
         end
       end
-      new(meta, split(lines))
+      new(meta, split(lines), dir)
     end
 
     def self.find_frontmatter_end(lines)

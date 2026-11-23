@@ -12,5 +12,15 @@ RSpec.configure do |config|
     mocks.verify_partial_doubles = true
   end
   config.disable_monkey_patching!
+
+  # SLD_THEME and SLD_LANG override the decks under test, so a developer's
+  # shell settings must not leak into specs.
+  config.around do |example|
+    saved = ENV.to_h.slice("SLD_THEME", "SLD_LANG")
+    saved.each_key { |key| ENV.delete(key) }
+    example.run
+  ensure
+    ENV.update(saved)
+  end
   config.order = :random
 end

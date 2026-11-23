@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "tmpdir"
+
 RSpec.describe Sld::Renderer do
   def render(markdown, env: {}, **)
     described_class.new(Sld::Deck.parse(markdown), env: env, **).render
@@ -75,6 +77,23 @@ RSpec.describe Sld::Renderer do
 
     it "ignores an unknown SLD_THEME" do
       expect(render("# A\n", env: { "SLD_THEME" => "nope" })).to include(%(class="sld-present theme-default"))
+    end
+
+    it "embeds only the selected theme CSS after the base CSS" do
+      html = render("---\ntheme: dark\n---\n# A\n")
+      dark = Sld::Assets::BUILTIN_THEMES["dark"]
+      expect(html).to include(dark)
+      expect(html).not_to include(Sld::Assets::BUILTIN_THEMES["default"])
+      expect(html.index(Sld::Assets::BASE_CSS)).to be < html.index(dark)
+    end
+
+    it "embeds a theme CSS file next to the deck" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "deck.md"), "---\ntheme: my.css\n---\n# A\n")
+        File.write(File.join(dir, "my.css"), ":root { --accent: #123456; }\n")
+        html = described_class.new(Sld::Deck.load(File.join(dir, "deck.md")), env: {}).render
+        expect(html).to include(":root { --accent: #123456; }").and include(%(class="sld-present theme-custom"))
+      end
     end
   end
 

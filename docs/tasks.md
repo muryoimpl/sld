@@ -81,3 +81,14 @@
 - [x] README に変更例を記載し、usage に `SLD_THEME` を追加
 - [x] `SLD_THEME` を frontmatter の `theme` より優先するよう変更（`SLD_LANG` は従来どおり frontmatter 優先）
 - [x] `SLD_LANG` も frontmatter の `lang` より優先するよう変更し、`SLD_THEME` と揃える
+
+## 14. CSS ファイルによるテーマと github / github-dark テーマ
+
+- [x] 組み込みテーマを `assets/themes/<name>.css` に 1 テーマ 1 ファイルで分け、`:root` の CSS 変数と上書きルールで書く形式にする
+- [x] `script/embed_assets.rb` で `assets/themes/*.css` を埋め込み、名前からテーマの CSS を引けるようにする
+- [x] Deck に Markdown ファイルのディレクトリを持たせる（`Deck.load`）
+- [x] `Sld::Theme`: 組み込みテーマ名、または `.css` のパスからテーマを決める（`SLD_THEME` は実行ディレクトリ基準、frontmatter はデッキのディレクトリ基準、ファイルが無ければエラー）
+- [x] Renderer: 選ばれたテーマの CSS だけを HTML に埋め込む
+- [x] CLI / Server / Pdf を `Deck.load` に切り替え、serve はテーマ CSS の変更でも自動リロードする
+- [x] `github` / `github-dark` テーマを追加
+- [x] README にテーマの作り方と指定方法を記載し、ブラウザと PDF で表示を確認

@@ -30,7 +30,7 @@ module Sld
     def handle(request_path)
       path = decode(request_path.split("?", 2)[0])
       return [200, "text/html; charset=utf-8", render_deck] if ["/", "/index.html"].include?(path)
-      return [200, "text/plain", File.mtime(@path).to_f.to_s] if path == "/__mtime"
+      return [200, "text/plain", change_token] if path == "/__mtime"
 
       static(path)
     end
@@ -67,7 +67,15 @@ module Sld
     end
 
     def render_deck
-      Renderer.new(Deck.parse(File.read(@path)), live_reload: true).render
+      Renderer.new(Deck.load(@path), live_reload: true).render
+    end
+
+    def change_token
+      token = File.mtime(@path).to_f.to_s
+      theme = Theme.resolve(Deck.load(@path))
+      theme.path ? "#{token}-#{File.mtime(theme.path).to_f}" : token
+    rescue Error
+      token
     end
 
     def static(path)

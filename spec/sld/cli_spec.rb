@@ -53,6 +53,23 @@ RSpec.describe Sld::CLI do
       end
     end
 
+    it "resolves a theme file relative to the markdown" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "deck.md"), "---\ntheme: my.css\n---\n# Hello\n")
+        File.write(File.join(dir, "my.css"), "/* mine */\n")
+        expect(run("build", File.join(dir, "deck.md"))).to eq(0)
+        expect(File.read(File.join(dir, "deck.html"))).to include("/* mine */")
+      end
+    end
+
+    it "fails when the theme file is missing" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "deck.md"), "---\ntheme: missing.css\n---\n# Hello\n")
+        expect(run("build", File.join(dir, "deck.md"))).to eq(1)
+        expect(err.string).to include("Theme file not found: missing.css")
+      end
+    end
+
     it "builds HTML to the given output" do
       Dir.mktmpdir do |dir|
         File.write(File.join(dir, "deck.md"), "# Hello\n")

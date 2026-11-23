@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "tmpdir"
+
 RSpec.describe Sld::Pdf do
   def pdf(env: {}, executables: [])
     described_class.new("/work/deck.md", "out.pdf", env: env, executable: ->(path) { executables.include?(path) })
@@ -40,9 +42,23 @@ RSpec.describe Sld::Pdf do
   end
 
   describe "#print_html" do
-    it "renders print mode with the markdown directory as base" do
-      html = pdf.print_html("# A\n")
-      expect(html).to include(%(<base href="file:///work/">)).and include("sld-print")
+    it "renders print mode with the markdown directory as base and its theme" do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "deck.md")
+        File.write(path, "---\ntheme: my.css\n---\n# A\n")
+        File.write(File.join(dir, "my.css"), "/* mine */\n")
+        html = described_class.new(path, "out.pdf", env: {}).print_html
+        expect(html).to include(%(<base href="file://#{dir}/">)).and include("sld-print").and include("/* mine */")
+      end
+    end
+
+    it "uses SLD_THEME from the given env" do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "deck.md")
+        File.write(path, "# A\n")
+        html = described_class.new(path, "out.pdf", env: { "SLD_THEME" => "dark" }).print_html
+        expect(html).to include("theme-dark")
+      end
     end
   end
 end

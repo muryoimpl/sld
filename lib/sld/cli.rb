@@ -18,7 +18,7 @@ module Sld
       Environment:
         SLD_CHROME          Path to Chrome / Chromium used by pdf
         SLD_LANG            <html lang> that overrides the frontmatter
-        SLD_THEME           Theme that overrides the frontmatter: default or dark
+        SLD_THEME           Theme name or CSS file that overrides the frontmatter
     TEXT
 
     COMMANDS = %w[build serve pdf].freeze
@@ -92,7 +92,7 @@ module Sld
     end
 
     def load_deck
-      Deck.parse(File.read(@options[:input]))
+      Deck.load(@options[:input])
     end
 
     def default_output(ext)

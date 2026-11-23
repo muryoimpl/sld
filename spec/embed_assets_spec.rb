@@ -4,26 +4,52 @@ require "tmpdir"
 require_relative "../script/embed_assets"
 
 RSpec.describe EmbedAssets do
+  def make_assets(dir, themes: { "default" => ":root {}\n" })
+    EmbedAssets::FILES.each_value { |name| File.write(File.join(dir, name), "/* #{name} */\n") }
+    Dir.mkdir(File.join(dir, "themes"))
+    themes.each { |name, css| File.write(File.join(dir, "themes", "#{name}.css"), css) }
+  end
+
+  def load_generated(source)
+    Dir.mktmpdir do |out|
+      path = File.join(out, "embedded.rb")
+      File.write(path, source)
+      mod = Module.new
+      mod.module_eval(File.read(path), path)
+      mod::Sld::Assets
+    end
+  end
+
   describe ".generate" do
     it "embeds each asset file as a raw heredoc constant" do
       Dir.mktmpdir do |dir|
-        EmbedAssets::FILES.each_value { |name| File.write(File.join(dir, name), "/* #{name} */\n") }
+        make_assets(dir)
         File.write(File.join(dir, "present.js"), %(var s = "\#{x}" + '\\n';\n))
-        source = described_class.generate(dir)
-        Dir.mktmpdir do |out|
-          path = File.join(out, "embedded.rb")
-          File.write(path, source)
-          mod = Module.new
-          mod.module_eval(File.read(path), path)
-          expect(mod::Sld::Assets::PRESENT_JS).to eq(%(var s = "\#{x}" + '\\n';\n))
-          expect(mod::Sld::Assets::BASE_CSS).to eq("/* base.css */\n")
-        end
+        assets = load_generated(described_class.generate(dir))
+        expect(assets::PRESENT_JS).to eq(%(var s = "\#{x}" + '\\n';\n))
+        expect(assets::BASE_CSS).to eq("/* base.css */\n")
+      end
+    end
+
+    it "embeds every theme in assets/themes keyed by its file name" do
+      Dir.mktmpdir do |dir|
+        make_assets(dir, themes: { "github-dark" => "/* gd */\n", "default" => "/* d */\n" })
+        assets = load_generated(described_class.generate(dir))
+        expect(assets::BUILTIN_THEMES).to eq({ "default" => "/* d */\n", "github-dark" => "/* gd */\n" })
+        expect(assets::BUILTIN_THEMES.keys).to eq(%w[default github-dark])
+      end
+    end
+
+    it "rejects theme file names that cannot be used as theme names" do
+      Dir.mktmpdir do |dir|
+        make_assets(dir, themes: { "My Theme" => ":root {}\n" })
+        expect { described_class.generate(dir) }.to raise_error(ArgumentError, /My Theme/)
       end
     end
 
     it "fails when an asset contains the heredoc terminator" do
       Dir.mktmpdir do |dir|
-        EmbedAssets::FILES.each_value { |name| File.write(File.join(dir, name), "x\n") }
+        make_assets(dir)
         File.write(File.join(dir, "base.css"), "#{EmbedAssets::TERMINATOR}\n")
         expect { described_class.generate(dir) }.to raise_error(ArgumentError, /base.css/)
       end
@@ -33,7 +59,7 @@ RSpec.describe EmbedAssets do
   describe ".write" do
     def with_assets
       Dir.mktmpdir do |dir|
-        EmbedAssets::FILES.each_value { |name| File.write(File.join(dir, name), "/* #{name} */\n") }
+        make_assets(dir)
         yield dir, File.join(dir, "embedded.rb")
       end
     end

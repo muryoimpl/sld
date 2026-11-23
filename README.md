@@ -91,7 +91,7 @@ Once all items on a slide are shown, the next key press moves to the next slide.
 | Key | Value | Default |
 |:--|:--|:--|
 | `title` | The HTML `<title>` | `sld` |
-| `theme` | `default` / `dark` (overridden by `SLD_THEME`) | `default` |
+| `theme` | A built-in theme name or a path to a CSS file (see [Themes](#themes); overridden by `SLD_THEME`) | `default` |
 | `paginate` | `true` shows page numbers at the bottom right in the browser (PDFs always have them) | `false` |
 | `lang` | `<html lang>` (overridden by `SLD_LANG`) | `ja` |
 
@@ -104,7 +104,7 @@ Once all items on a slide are shown, the next key press moves to the next slide.
 | `theme` | `SLD_THEME`, then `theme` in the frontmatter, then `default` |
 | `lang` | `SLD_LANG`, then `lang` in the frontmatter, then `ja` |
 
-Empty values are ignored. Unknown theme names are ignored too, and the next value in the order is used.
+Empty values are ignored. Unknown theme names are ignored too, and the next value in the order is used. `SLD_THEME` also accepts a path to a CSS file, relative to the current directory.
 
 ```sh
 # For a single command
@@ -123,6 +123,56 @@ theme: dark
 lang: en
 ---
 ```
+
+### Themes
+
+These themes are built in:
+
+| Name | Look |
+|:--|:--|
+| `default` | White background with red headings |
+| `dark` | Dark background with red headings |
+| `github` | GitHub's light Markdown style |
+| `github-dark` | GitHub's dark Markdown style |
+
+#### Using your own CSS
+
+Instead of a name, `theme` can be a path to a CSS file. The CSS is embedded in the generated HTML and PDF.
+
+```markdown
+---
+theme: ./my-theme.css
+---
+```
+
+- A path in the frontmatter is relative to the Markdown file, and a path in `SLD_THEME` is relative to the current directory
+- The value must end with `.css`. If the file does not exist, sld stops with `Theme file not found`
+- `sld serve` also reloads the page when the theme file changes
+- `url()` in the CSS is resolved relative to the Markdown file, because the CSS is embedded in the page
+
+A theme sets these CSS variables on `:root`:
+
+```css
+:root {
+  --bg: #fdf6e3;       /* slide background */
+  --fg: #586e75;       /* text */
+  --accent: #cb4b16;   /* h1, the h2 underline, links */
+  --muted: #93a1a1;    /* page numbers, strikethrough, subtitles on title slides */
+  --code-bg: #eee8d5;  /* code and table header background */
+  --code-fg: #586e75;  /* code text */
+  --border: #d3cbb7;   /* table borders, blockquote bar */
+  --quote: #657b83;    /* blockquote text */
+}
+```
+
+Any other rules can follow, because the theme is loaded after sld's own styles. Each slide is a `1280×720` `section.slide`, and slides that contain only headings also have the `lead` class:
+
+```css
+.slide h1 { color: var(--fg); }
+.slide.lead { background: linear-gradient(135deg, #fdf6e3, #eee8d5); }
+```
+
+The built-in themes in [`assets/themes/`](assets/themes/) are written the same way, so you can copy one as a starting point.
 
 ### Supported Markdown
 
@@ -162,7 +212,8 @@ Styles and scripts live in `assets/`.
 
 | File | Purpose |
 |:--|:--|
-| `assets/base.css` | Common slide styles and themes |
+| `assets/base.css` | Common slide styles |
+| `assets/themes/*.css` | Built-in themes (the file name is the theme name) |
 | `assets/present.css` | Browser presentation (16:9 fitting, step-by-step items) |
 | `assets/print.css` | PDF export |
 | `assets/present.js` | Keyboard controls, step-by-step items, page tracking |
@@ -172,3 +223,5 @@ To bundle them into the Spinel binary, they are embedded as string constants in 
 
 - `bundle exec rspec` and `script/build` regenerate it on every run
 - When running `ruby bin/sld` directly, run `ruby script/embed_assets.rb` after editing `assets/`
+
+To add a built-in theme, put `assets/themes/<name>.css` and regenerate. Theme names may contain lowercase letters, digits, and hyphens.

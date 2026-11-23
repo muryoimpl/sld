@@ -1,12 +1,4 @@
 :root { --scale: 1; }
-.theme-default {
-  --bg: #ffffff; --fg: #1f2328; --accent: #c0392b; --muted: #6e7781;
-  --code-bg: #f3f4f6; --code-fg: #1f2328; --border: #d0d7de; --quote: #57606a;
-}
-.theme-dark {
-  --bg: #1b1d23; --fg: #e6e6e6; --accent: #ff7b72; --muted: #8b949e;
-  --code-bg: #2d313a; --code-fg: #e6e6e6; --border: #3d424d; --quote: #a8b1bb;
-}
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 .slide {

@@ -26,10 +26,24 @@ RSpec.describe Sld::Server do
       expect(server.handle("/?x=1")[0]).to eq(200)
     end
 
-    it "returns the markdown mtime" do
-      status, _type, body = server.handle("/__mtime")
-      expect(status).to eq(200)
-      expect(body).to eq(File.mtime(File.join(dir, "deck.md")).to_f.to_s)
+    it "returns a change token that follows the markdown mtime" do
+      token = server.handle("/__mtime")[2]
+      File.utime(Time.at(1), Time.at(1), File.join(dir, "deck.md"))
+      expect(server.handle("/__mtime")[2]).not_to eq(token)
+    end
+
+    it "changes the token when the theme CSS changes" do
+      File.write(File.join(dir, "deck.md"), "---\ntheme: my.css\n---\n# Hello\n")
+      File.write(File.join(dir, "my.css"), ":root {}\n")
+      token = server.handle("/__mtime")[2]
+      File.utime(Time.at(1), Time.at(1), File.join(dir, "my.css"))
+      expect(server.handle("/__mtime")[2]).not_to eq(token)
+    end
+
+    it "renders a deck with a theme file next to it" do
+      File.write(File.join(dir, "deck.md"), "---\ntheme: my.css\n---\n# Hello\n")
+      File.write(File.join(dir, "my.css"), "/* mine */\n")
+      expect(server.handle("/")[2]).to include("/* mine */")
     end
 
     it "serves static files next to the markdown" do

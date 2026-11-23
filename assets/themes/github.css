@@ -1,0 +1,25 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --accent: #0969da;
+  --muted: #59636e;
+  --code-bg: #f6f8fa;
+  --code-fg: #1f2328;
+  --border: #d1d9e0;
+  --quote: #59636e;
+}
+
+.slide {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial,
+    "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+}
+.slide h1, .slide h2 {
+  color: var(--fg); font-weight: 600; border-bottom: 2px solid var(--border); padding-bottom: 0.3em;
+}
+.slide a { text-decoration: none; }
+.slide pre { border-radius: 6px; }
+.slide code { border-radius: 6px; background: rgba(129, 139, 152, 0.12); }
+.slide blockquote { border-left: 0.25em solid var(--border); }
+.slide th, .slide td { border: 1px solid var(--border); }
+.slide th { background: none; font-weight: 600; }
+.slide tbody tr:nth-child(2n) { background: var(--code-bg); }

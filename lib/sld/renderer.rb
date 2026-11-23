@@ -7,7 +7,7 @@ module Sld
     def initialize(deck, mode: :present, live_reload: false, base_href: nil, env: ENV)
       @deck = deck
       @env_lang = env["SLD_LANG"].to_s
-      @env_theme = env["SLD_THEME"].to_s
+      @theme = Theme.resolve(deck, env)
       @mode = mode
       @live_reload = live_reload
       @base_href = base_href
@@ -22,9 +22,9 @@ module Sld
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>#{Inline.escape(title)}</title>
         #{base_tag}<style>
-        #{Assets::BASE_CSS}#{mode_css}</style>
+        #{Assets::BASE_CSS}#{mode_css}#{@theme.css}</style>
         </head>
-        <body class="sld-#{@mode} theme-#{theme}">
+        <body class="sld-#{@mode} theme-#{@theme.name}">
         #{slides_html}#{scripts}</body>
         </html>
       HTML
@@ -45,13 +45,6 @@ module Sld
 
     def title
       meta_string("title", "sld")
-    end
-
-    def theme
-      [@env_theme, @deck.meta["theme"].to_s].each do |name|
-        return name if Assets::THEMES.include?(name)
-      end
-      DEFAULT_THEME
     end
 
     def paginate?
