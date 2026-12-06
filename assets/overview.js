@@ -100,16 +100,19 @@
     if (/^[0-9]$/.test(key)) {
       digits += key;
       showDigits();
+      if (isOpen()) select(parseInt(digits, 10) - 1);
       return true;
     }
     if (digits === "") return false;
     if (key === "Enter") {
       var page = parseInt(digits, 10);
       clearDigits();
+      close();
       if (page >= 1) sld.go(page - 1, 0);
     } else if (key === "Backspace") {
       digits = digits.slice(0, -1);
       showDigits();
+      if (isOpen() && digits !== "") select(parseInt(digits, 10) - 1);
     } else if (key === "Escape") {
       clearDigits();
     } else {
@@ -123,7 +126,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var handled;
-    if (isOpen()) handled = handleOverview(e.key);
+    if (isOpen()) handled = handleDigits(e.key) || handleOverview(e.key);
     else if (e.key === "o") { open(); handled = true; }
     else handled = handleDigits(e.key);
     if (handled) {

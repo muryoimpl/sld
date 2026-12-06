@@ -63,6 +63,7 @@ The current page is kept in the URL hash, such as `#3`.
 Press `o` to show all slides as thumbnails. The current slide has a gray border and the selected one a blue border.
 
 - Click a thumbnail, or move with the arrow keys and press Enter, to go to that slide
+- Type a page number and press Enter to go to that page. The matching thumbnail is selected as you type
 - Press Esc or `o` to close it
 - It also works in the presenter view, and moving there also moves the audience window
 
