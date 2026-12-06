@@ -62,3 +62,6 @@ build-iPhoneSimulator/
 /lib/sld/embedded_assets.rb
 /sld
 /dist/
+
+# Decks for actual talks (kept out of git)
+/talks/
