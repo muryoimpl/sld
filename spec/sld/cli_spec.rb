@@ -54,6 +54,40 @@ RSpec.describe Sld::CLI do
       expect(err.string).to include("File not found")
     end
 
+    describe "new" do
+      it "writes the template to the given path" do
+        Dir.mktmpdir do |dir|
+          path = File.join(dir, "deck.md")
+          expect(run("new", path)).to eq(0)
+          expect(File.read(path)).to eq(Sld::TEMPLATE)
+          expect(out.string).to eq("Created #{path}\n")
+        end
+      end
+
+      it "does not overwrite an existing file" do
+        Dir.mktmpdir do |dir|
+          path = File.join(dir, "deck.md")
+          File.write(path, "mine")
+          expect(run("new", path)).to eq(1)
+          expect(File.read(path)).to eq("mine")
+          expect(err.string).to include("File already exists: #{path}")
+        end
+      end
+
+      it "fails when the directory does not exist" do
+        Dir.mktmpdir do |dir|
+          path = File.join(dir, "missing", "deck.md")
+          expect(run("new", path)).to eq(1)
+          expect(err.string).to include("Directory not found: #{File.join(dir, 'missing')}")
+        end
+      end
+
+      it "prints usage without a path" do
+        expect(run("new")).to eq(1)
+        expect(err.string).to include("Usage: sld")
+      end
+    end
+
     it "builds HTML next to the markdown by default" do
       Dir.mktmpdir do |dir|
         File.write(File.join(dir, "deck.md"), "# Hello\n")

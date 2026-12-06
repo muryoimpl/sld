@@ -6,6 +6,7 @@ module Sld
       Usage: sld <command> <deck.md> [options]
 
       Commands:
+        new     Create a deck from a template
         build   Write a single HTML file
         serve   Start a local server with live reload
         pdf     Export a 16:9 PDF with headless Chrome
@@ -38,10 +39,9 @@ module Sld
       return info if info
 
       return usage(@err, 1) if command.nil? || @options[:input].nil?
-      return fail_with("Unknown command: #{command}") unless COMMANDS.include?(command)
-      return fail_with("File not found: #{@options[:input]}") unless File.file?(@options[:input])
+      return create if command == "new"
 
-      dispatch(command)
+      run_deck_command(command)
     rescue Error => e
       fail_with(e.message)
     end
@@ -67,6 +67,13 @@ module Sld
       opts
     end
 
+    def run_deck_command(command)
+      return fail_with("Unknown command: #{command}") unless COMMANDS.include?(command)
+      return fail_with("File not found: #{@options[:input]}") unless File.file?(@options[:input])
+
+      dispatch(command)
+    end
+
     def dispatch(command)
       case command
       when "build" then build
@@ -79,6 +86,17 @@ module Sld
       output = @options[:output] || default_output(".html")
       File.write(output, Renderer.new(load_deck).render)
       @out.puts "Wrote #{output}"
+      0
+    end
+
+    def create
+      path = @options[:input]
+      dir = File.dirname(path)
+      return fail_with("File already exists: #{path}") if File.exist?(path)
+      return fail_with("Directory not found: #{dir}") unless File.directory?(dir)
+
+      File.write(path, TEMPLATE)
+      @out.puts "Created #{path}"
       0
     end
 

@@ -21,12 +21,15 @@ sld --version
 ## 使い方
 
 ```sh
+sld new   deck.md                  # 雛形からデッキを作る
 sld build deck.md [-o deck.html]   # 1 つの HTML ファイルを書き出す
 sld serve deck.md [-p 4567]        # http://localhost:4567/ で表示し、保存すると再読み込みする
 sld pdf   deck.md [-o deck.pdf]    # headless Chrome で 16:9 の PDF を出力する
 ```
 
 CRuby で実行するときは、先に `ruby script/embed_assets.rb` で CSS と JS を埋め込んだファイルを生成してから、`ruby bin/sld build examples/sample.md` のように実行します。
+
+`sld new` は、frontmatter、段階表示、スピーカーノート、コードを含む見本のデッキを書き出します。書き始めの雛形として使ってください。既存のファイルは上書きせず、書き出し先のディレクトリはあらかじめ作っておく必要があります。
 
 ### PDF の出力
 

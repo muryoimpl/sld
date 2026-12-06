@@ -21,12 +21,15 @@ On other platforms, [build it with Spinel](#building-a-binary-with-spinel) or ru
 ## Usage
 
 ```sh
+sld new   deck.md                  # Create a deck from a template
 sld build deck.md [-o deck.html]   # Write a single HTML file
 sld serve deck.md [-p 4567]        # Serve at http://localhost:4567/ and reload on save
 sld pdf   deck.md [-o deck.pdf]    # Export a 16:9 PDF with headless Chrome
 ```
 
 To run it with CRuby, first generate the file that embeds the CSS and JS with `ruby script/embed_assets.rb`, then run a command such as `ruby bin/sld build examples/sample.md`.
+
+`sld new` writes a sample deck with frontmatter, step-by-step items, a speaker note and code to start from. It does not overwrite an existing file, and the directory must already exist.
 
 ### PDF export
 

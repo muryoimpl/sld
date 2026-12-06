@@ -1,6 +1,7 @@
 #!/bin/sh
-# Check a compiled sld binary: its version, that it writes the same HTML as
-# CRuby, and that it can export a PDF (Chrome / Chromium or SLD_CHROME needed).
+# Check a compiled sld binary: its version, that it writes the same HTML and
+# template as CRuby, that `new` refuses to overwrite, and that it can export a
+# PDF (Chrome / Chromium or SLD_CHROME needed).
 # Usage: script/smoke_test ./sld
 set -eu
 bin="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -14,6 +15,12 @@ version="$(ruby -r ./lib/sld/version -e 'print Sld::VERSION')"
 "$bin" build examples/sample.md -o "$work/binary.html" >/dev/null
 ruby bin/sld build examples/sample.md -o "$work/ruby.html" >/dev/null
 cmp "$work/binary.html" "$work/ruby.html"
+
+"$bin" new "$work/binary.md" >/dev/null
+ruby bin/sld new "$work/ruby.md" >/dev/null
+cmp "$work/binary.md" "$work/ruby.md"
+! "$bin" new "$work/binary.md" 2>/dev/null
+! "$bin" new "$work/missing/deck.md" 2>/dev/null
 
 "$bin" pdf examples/sample.md -o "$work/sample.pdf" >/dev/null
 [ "$(head -c 5 "$work/sample.pdf")" = "%PDF-" ]
