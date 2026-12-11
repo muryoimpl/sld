@@ -38,6 +38,7 @@ html, body { margin: 0; padding: 0; }
 .slide th, .slide td { border: 2px solid var(--border); padding: 0.25em 0.7em; }
 .slide th { background: var(--code-bg); }
 .slide img { max-width: 100%; max-height: 520px; object-fit: contain; }
+.slide img:not([style]) { max-height: var(--sld-img-max, 520px); }
 .slide del { color: var(--muted); }
 .page-number, .sld-header, .sld-footer {
   position: absolute; font-size: 20px; line-height: 1.5; color: var(--muted);

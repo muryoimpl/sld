@@ -74,7 +74,8 @@ Press `o` to show all slides as thumbnails. The current slide has a gray border 
 
 sld checks whether the content of each slide fits inside the slide's padding, with all step-by-step items shown.
 
-- A slide that does not fit is shrunk until it fits: every font size scales together, down to 60% of the theme's size. Images with an explicit size do not shrink
+- A slide that does not fit is shrunk until it fits. Images without an explicit size shrink first, down to 40% of their maximum height, so that the text keeps its size
+- If that is not enough, the text shrinks: every font size scales together, down to 60% of the theme's size. Images with an explicit size do not shrink
 - A slide that still does not fit at 60% counts as overflowing
 - In `sld serve`, the presenter view, and the slide overview, slides that overflow get a red border and an "Overflow" label
 - An HTML file from `sld build` does not show the label when you present it

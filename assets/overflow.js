@@ -5,6 +5,8 @@
   var HEIGHT = 720;
 
   var MIN_RATIO = 0.6;
+  var IMG_MAX = 520;
+  var IMG_MIN_RATIO = 0.4;
   var fitEnabled = !document.body.classList.contains("sld-no-fit");
 
   // offsetTop/offsetWidth are layout sizes, unaffected by the fit-to-window
@@ -37,30 +39,50 @@
     host.remove();
     return result;
   }
-  // Every font size inside a slide is in em, so lowering the slide's
-  // font-size shrinks the whole content. Binary search for the largest size
-  // that fits, down to MIN_RATIO of the theme's size.
-  function fit(el) {
-    el.style.fontSize = "";
-    if (!exceeds(el)) return { size: "", over: false };
-    if (!fitEnabled) return { size: "", over: true };
-    var hi = parseFloat(getComputedStyle(el).fontSize);
-    var lo = hi * MIN_RATIO;
-    el.style.fontSize = lo + "px";
-    if (exceeds(el)) return { size: lo + "px", over: true };
+  // Binary search for the largest value in [lo, hi] at which the slide fits.
+  function largestFitting(el, lo, hi, apply) {
+    apply(lo);
+    if (exceeds(el)) return { value: lo, over: true };
     while (hi - lo > 0.5) {
       var mid = (lo + hi) / 2;
-      el.style.fontSize = mid + "px";
+      apply(mid);
       if (exceeds(el)) hi = mid;
       else lo = mid;
     }
-    return { size: lo + "px", over: false };
+    apply(lo);
+    return { value: lo, over: false };
+  }
+  // Images without an explicit size shrink first, down to IMG_MIN_RATIO, so
+  // that a large image does not make the text small. Every font size inside a
+  // slide is in em, so lowering the slide's font-size then shrinks the text,
+  // down to MIN_RATIO of the theme's size.
+  function fit(el) {
+    el.style.fontSize = "";
+    el.style.removeProperty("--sld-img-max");
+    var result = { size: "", img: "", over: false };
+    if (!exceeds(el)) return result;
+    result.over = true;
+    if (!fitEnabled) return result;
+    if (el.querySelector("img:not([style])")) {
+      var img = largestFitting(el, IMG_MAX * IMG_MIN_RATIO, IMG_MAX, function (v) {
+        el.style.setProperty("--sld-img-max", v + "px");
+      });
+      result.img = img.value + "px";
+      if (!img.over) return { size: "", img: result.img, over: false };
+    }
+    var hi = parseFloat(getComputedStyle(el).fontSize);
+    var text = largestFitting(el, hi * MIN_RATIO, hi, function (v) {
+      el.style.fontSize = v + "px";
+    });
+    return { size: text.value + "px", img: result.img, over: text.over };
   }
   function check() {
     var pages = [];
     slides.forEach(function (slide, i) {
       var result = withLayout(slide, fit);
       slide.style.fontSize = result.size;
+      if (result.img) slide.style.setProperty("--sld-img-max", result.img);
+      else slide.style.removeProperty("--sld-img-max");
       slide.classList.toggle("sld-overflow", result.over);
       if (result.over) pages.push(i + 1);
     });
