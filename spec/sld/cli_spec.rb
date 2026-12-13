@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "tmpdir"
 require "stringio"
 
@@ -20,7 +21,11 @@ RSpec.describe Sld::CLI do
     end
 
     it "uses defaults" do
-      expect(described_class.new(%w[serve deck.md]).options).to include(port: 4567, output: nil)
+      expect(described_class.new(%w[serve deck.md]).options).to include(port: 4567, output: nil, embed: true)
+    end
+
+    it "parses --no-embed" do
+      expect(described_class.new(%w[build deck.md --no-embed]).options).to include(input: "deck.md", embed: false)
     end
   end
 
@@ -120,6 +125,32 @@ RSpec.describe Sld::CLI do
         expect(run("pdf", File.join(dir, "deck.md"))).to eq(0)
         expect(err.string).to include("sld: warning: slide 2 overflows the 16:9 frame")
           .and include("sld: warning: slide 4 overflows the 16:9 frame")
+      end
+    end
+
+    context "with images" do
+      let(:dir) { Dir.mktmpdir }
+      let(:deck) { File.join(dir, "deck.md") }
+      let(:output) { File.join(dir, "out", "deck.html") }
+
+      before do
+        File.write(deck, "![](a.png)\n\n![bg](missing.png)\n")
+        File.binwrite(File.join(dir, "a.png"), "\x89PNG".b)
+        Dir.mkdir(File.join(dir, "out"))
+      end
+
+      after { FileUtils.remove_entry(dir) }
+
+      it "embeds local images and warns about missing ones" do
+        expect(run("build", deck, "-o", output)).to eq(0)
+        expect(File.read(output)).to include(%(src="data:image/png;base64,iVBORw=="), "url('missing.png')")
+        expect(err.string).to eq("Warning: image not found: missing.png\n")
+      end
+
+      it "keeps image paths with --no-embed" do
+        expect(run("build", deck, "--no-embed", "-o", output)).to eq(0)
+        expect(File.read(output)).to include(%(src="a.png"))
+        expect(err.string).to be_empty
       end
     end
 

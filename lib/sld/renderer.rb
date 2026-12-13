@@ -5,17 +5,19 @@ module Sld
     SLIDE_WIDTH = 1280
     LEAD_PATTERN = %r{\A(\s*<h[1-6]>.*?</h[1-6]>\s*)+\z}m
 
-    def initialize(deck, mode: :present, live_reload: false, base_href: nil, env: ENV)
+    def initialize(deck, mode: :present, live_reload: false, base_href: nil, env: ENV, embedder: nil) # rubocop:disable Metrics/ParameterLists
       @deck = deck
       @env_lang = env["SLD_LANG"].to_s
       @theme = Theme.resolve(deck, env)
       @mode = mode
       @live_reload = live_reload
       @base_href = base_href
+      @embedder = embedder
     end
 
     def render
       slides = slides_html
+      slides = @embedder.embed(slides) if @embedder
       <<~HTML
         <!DOCTYPE html>
         <html lang="#{Inline.escape(lang)}">
