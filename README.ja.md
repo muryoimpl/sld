@@ -29,6 +29,8 @@ sld pdf   deck.md [-o deck.pdf]    # headless Chrome で 16:9 の PDF を出力�
 
 CRuby で実行するときは、先に `ruby script/embed_assets.rb` で CSS と JS を埋め込んだファイルを生成してから、`ruby bin/sld build examples/sample.md` のように実行します。
 
+`sld build` は、スライド、背景、ヘッダー・フッターから参照しているローカルの画像を data URI（Base64）として埋め込みます。HTML ファイルをどこに置いても、1 ファイルだけで画像が表示されます。埋め込むのは PNG、JPEG、GIF、SVG、WebP で、`https://...` などの URL はそのまま残します。見つからない画像や他の形式の画像は、`Warning: image not found: images/a.png` のように警告してパスのまま残し、HTML は書き出します。画像と同じ場所に置いて HTML を小さくしたいときなどは、`--no-embed` を付けるとすべての画像をパスのまま残します。
+
 `sld new` は、frontmatter、段階表示、スピーカーノート、コードを含む見本のデッキを書き出します。書き始めの雛形として使ってください。既存のファイルは上書きせず、書き出し先のディレクトリはあらかじめ作っておく必要があります。
 
 ### PDF の出力
