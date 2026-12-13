@@ -56,4 +56,13 @@ RSpec.describe Sld::Image do
         .to include("url('a%27%28b%29.png')")
     end
   end
+
+  describe "CONTENT_TYPES" do
+    it "maps image extensions to MIME types" do
+      expect(described_class::CONTENT_TYPES).to eq(
+        ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".gif" => "image/gif",
+        ".svg" => "image/svg+xml", ".webp" => "image/webp"
+      )
+    end
+  end
 end
