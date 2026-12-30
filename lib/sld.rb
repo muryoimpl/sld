@@ -12,6 +12,7 @@ end
 require_relative "sld/frontmatter"
 require_relative "sld/deck"
 require_relative "sld/image"
+require_relative "sld/image_embedder"
 require_relative "sld/inline"
 require_relative "sld/note"
 require_relative "sld/table"

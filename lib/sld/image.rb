@@ -7,6 +7,10 @@ module Sld
     LENGTH = /\A\d+(\.\d+)?(px|%|em|rem|vw|vh)?\z/
     PERCENT = /\A\d+(\.\d+)?%\z/
     BACKGROUND_SIZES = { "cover" => "cover", "contain" => "contain", "fit" => "contain", "auto" => "auto" }.freeze
+    CONTENT_TYPES = {
+      ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".gif" => "image/gif",
+      ".svg" => "image/svg+xml", ".webp" => "image/webp"
+    }.freeze
 
     attr_reader :alt, :split
 

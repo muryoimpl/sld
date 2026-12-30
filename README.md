@@ -29,6 +29,8 @@ sld pdf   deck.md [-o deck.pdf]    # Export a 16:9 PDF with headless Chrome
 
 To run it with CRuby, first generate the file that embeds the CSS and JS with `ruby script/embed_assets.rb`, then run a command such as `ruby bin/sld build examples/sample.md`.
 
+`sld build` embeds the local images that slides, backgrounds and the header / footer refer to as data URIs (Base64), so the HTML file works on its own wherever you put it. PNG, JPEG, GIF, SVG and WebP are embedded; URLs such as `https://...` are left as they are. An image that is missing or of another type is kept as a path with a warning such as `Warning: image not found: images/a.png`, and the HTML is still written. Pass `--no-embed` to keep all image paths, for example to keep the HTML small when it stays next to the images.
+
 `sld new` writes a sample deck with frontmatter, step-by-step items, a speaker note and code to start from. It does not overwrite an existing file, and the directory must already exist.
 
 ### PDF export

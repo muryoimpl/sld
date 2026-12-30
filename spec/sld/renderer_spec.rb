@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "tmpdir"
 
 RSpec.describe Sld::Renderer do
@@ -273,6 +274,26 @@ RSpec.describe Sld::Renderer do
 
     it "sets the base href" do
       expect(html).to include(%(<base href="file:///tmp/deck/">))
+    end
+  end
+
+  describe "image embedding" do
+    let(:markdown) { "---\nheader: \"![](logo.svg)\"\n---\n![](a.svg)\n\n![bg](a.svg)\n" }
+
+    let(:dir) { Dir.mktmpdir }
+
+    before { %w[a.svg logo.svg].each { |name| File.write(File.join(dir, name), "<svg></svg>") } }
+
+    after { FileUtils.remove_entry(dir) }
+
+    it "embeds images in the slides, backgrounds and header with an embedder" do
+      html = render(markdown, embedder: Sld::ImageEmbedder.new(dir))
+      expect(html.scan("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=").length).to eq(3)
+      expect(html).not_to include(%(src="a.svg"))
+    end
+
+    it "keeps image paths without an embedder" do
+      expect(render(markdown)).to include(%(src="a.svg"), "url('a.svg')", %(src="logo.svg"))
     end
   end
 end

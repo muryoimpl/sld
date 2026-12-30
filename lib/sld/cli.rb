@@ -16,6 +16,7 @@ module Sld
       Options:
         -o, --output PATH   Output file (build / pdf)
         -p, --port PORT     Port for serve (default: 4567)
+        --no-embed          Keep image paths instead of embedding the images (build)
 
       Environment:
         SLD_CHROME          Path to Chrome / Chromium used by pdf
@@ -49,13 +50,14 @@ module Sld
     private
 
     def parse(argv)
-      opts = { command: nil, input: nil, output: nil, port: 4567 }
+      opts = { command: nil, input: nil, output: nil, port: 4567, embed: true }
       args = argv.dup
       until args.empty?
         arg = args.shift
         case arg
         when "-o", "--output" then opts[:output] = args.shift
         when "-p", "--port" then opts[:port] = args.shift.to_i
+        when "--no-embed" then opts[:embed] = false
         else
           if opts[:command].nil?
             opts[:command] = arg
@@ -84,7 +86,10 @@ module Sld
 
     def build
       output = @options[:output] || default_output(".html")
-      File.write(output, Renderer.new(load_deck).render)
+      deck = load_deck
+      embedder = @options[:embed] ? ImageEmbedder.new(deck.dir) : nil
+      File.write(output, Renderer.new(deck, embedder: embedder).render)
+      embedder&.warnings&.each { |warning| @err.puts warning }
       @out.puts "Wrote #{output}"
       0
     end

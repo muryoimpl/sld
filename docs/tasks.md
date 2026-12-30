@@ -176,3 +176,10 @@
 - [x] CSS: 大きさを指定していない画像の最大の高さを CSS 変数で変えられるようにする（既定は 520px のまま）
 - [x] JS: はみ出したスライドは、文字より先に画像を縮める（下限は 40%）。それでも収まらなければ文字を縮める
 - [x] README（英語・日本語）に記載し、ブラウザと PDF で確認
+
+## 26. build での画像の埋め込み
+
+- [x] `Image::CONTENT_TYPES`: 画像の MIME type を `Server` から移し、両方で使う
+- [x] `ImageEmbedder`: スライド HTML の `<img src>` と背景の `url()` にあるローカル画像を data URI（Base64 は Spinel 向けに `getbyte` で実装）に置き換える。URL はそのまま、見つからない・未対応の画像は警告して参照のまま残す
+- [x] Renderer / CLI: `sld build` で既定で埋め込み、`--no-embed` で参照のまま残す。警告は stderr に出し exit 0
+- [x] README（英語・日本語）と usage に記載し、別ディレクトリに出した HTML でブラウザ表示を確認

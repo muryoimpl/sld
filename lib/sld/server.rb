@@ -4,11 +4,10 @@ require "socket"
 
 module Sld
   class Server
-    CONTENT_TYPES = {
-      ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".gif" => "image/gif",
-      ".svg" => "image/svg+xml", ".webp" => "image/webp", ".css" => "text/css", ".js" => "text/javascript",
-      ".mp4" => "video/mp4", ".html" => "text/html; charset=utf-8", ".txt" => "text/plain; charset=utf-8"
-    }.freeze
+    CONTENT_TYPES = Image::CONTENT_TYPES.merge(
+      ".css" => "text/css", ".js" => "text/javascript", ".mp4" => "video/mp4",
+      ".html" => "text/html; charset=utf-8", ".txt" => "text/plain; charset=utf-8"
+    ).freeze
     REASONS = { 200 => "OK", 403 => "Forbidden", 404 => "Not Found", 500 => "Internal Server Error" }.freeze
 
     def initialize(path, port, out: $stdout)
